@@ -5,17 +5,37 @@
 
 This repository is a curated public snapshot of selected research notes, source code, and project documentation in computational imaging and mathematical methods for medical image analysis.
 
-It is an archive, not a claim that every included project is complete, executable, independently validated, or clinically evaluated. Read each subproject's status and limitations before relying on it.
+It is an archive, not a claim that every included project is complete, executable, independently validated, or clinically evaluated. Read each subproject's technical README and status notes before relying on it.
 
-## Repository map
+## Repository architecture
 
-| Area | What is present | Status |
-|---|---|---|
-| SKIPLAB | Selected mathematical and computational research material | Archived; inspect the included files and their stated dependencies |
-| PDO lesion framework | Documentation and selected implementation material | Incomplete; not represented as a self-contained runnable package |
-| PDOV3 | Documentation and selected reconstruction-related material | Archived; completeness and reproducibility are not established |
-| Synthetic experiments — LessIO | README and configuration material | Documentation/configuration snapshot only; not a complete runnable experiment |
-| Tools | Selected research utilities and documentation | Partial; verify each referenced tool exists before use |
+The directories under research/ are **subprojects inside this repository**, not independent Git submodules. They preserve distinct code and research lines; shared terminology does not imply a shared implementation or dependency graph.
+
+| Subproject | Location | Technical contents | Public status |
+|---|---|---|---|
+| SKIPLAB | research/skiplab/ | 2D U-Net, segmentation objectives, exact sign-flip and Holm helpers | Selected source snapshot; no full experiment/data package |
+| PDO lesion framework | research/src/pdo_lesion/ | Synthetic data generator, training-loop fragment, CLI and theory-check source | Partial source; imported model/ops/utils/eval packages are missing |
+| PDOV3 | research/PDOV3/ | CNN-conditioned scale-dependent PDO specification, decision records, bytecode inspection scripts | Design archive; full detector implementation is not included |
+| LessIO | research/synthetic_exp_lessio/ | Legacy learned-symbol experiment configuration | README + config only; not runnable |
+| Research tools | research/tools/ | Process inspection/signalling, Tversky feasibility check, source hash gate | Three selected standalone utilities |
+
+### Architecture at a glance
+
+\`\`\`mermaid
+flowchart TD
+    ROOT[Research archive] --> S[SKIPLAB]
+    ROOT --> P[PDO lesion source snapshot]
+    ROOT --> V[PDOV3 design archive]
+    ROOT --> L[LessIO configuration archive]
+    ROOT --> T[Research tools]
+    S --> SM[U-Net + losses + exact statistics]
+    P --> PM[Synthetic data + partial training code]
+    V --> VM[PDO symbol specification + reconstruction utilities]
+    L --> LM[Legacy experiment parameters]
+    T --> TM[Independent system and research utilities]
+\`\`\`
+
+For equations, tensor interfaces, per-project flow diagrams, dependencies, and known omissions, start with each subproject README.
 
 ## Important scope notes
 
@@ -28,9 +48,20 @@ It is an archive, not a claim that every included project is complete, executabl
 
 ## Reproducibility
 
-Reproducibility is project-specific. Some directories are documentation-only or incomplete, and some code may depend on data interfaces or modules that are not part of this public snapshot. Do not assume that a command mentioned in an older note is currently executable. Check the current tree, dependencies, and project README before attempting a run.
+Reproducibility is project-specific. Some directories are documentation-only or incomplete, and some code depends on modules, data interfaces, or external local paths that are not part of this public snapshot. Do not assume that a command mentioned in an older note is currently executable. Check the current tree, dependencies, and project README before attempting a run.
 
 No benchmark result should be treated as independently verified solely because it appears in historical notes. Dataset-specific results are not included as a public performance claim.
+
+## Directory naming
+
+The current project-directory names were reviewed against their own README files, configuration labels, and internal references. No directory name was conclusively identified as an accidental spelling error:
+
+- skiplab is the established Python package name.
+- PDOV3 is the project identifier used by its documentation.
+- synthetic_exp_lessio is the established legacy LessIO path and appears in its own configuration.
+- pdo_lesion is the package name used by the source imports.
+
+These names are therefore preserved. Renaming them without evidence would risk breaking imports, paths, and historical references.
 
 ## Citation
 
