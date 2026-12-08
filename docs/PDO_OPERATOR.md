@@ -6,11 +6,11 @@ This note documents the included synthetic pilot at code level. It is not a clai
 
 ## 1. Inputs and conditioning
 
-Let \(v\) denote the signal being transformed and \(q\) the image used to condition spatial gains. Keeping these symbols distinct makes the operator definition explicit. In the M0 self-conditioned path, \(v=q=x\).
+Let $v$ denote the signal being transformed and $q$ the image used to condition spatial gains. Keeping these symbols distinct makes the operator definition explicit. In the M0 self-conditioned path, $v=q=x$.
 
 ## 2. Radial frequency profiles
 
-For a discrete 2-D frequency coordinate \(\xi\), define the regularized radial frequency
+For a discrete 2-D frequency coordinate $\xi$, define the regularized radial frequency
 
 $$
 \langle\xi\rangle_\kappa
@@ -19,7 +19,7 @@ $$
 t(\xi)=\log\langle\xi\rangle_\kappa.
 $$
 
-A bank of radial profiles \(\Phi_k\) defines
+A bank of radial profiles $\Phi_k$ defines
 
 $$
 h_k(\xi)
@@ -27,7 +27,7 @@ h_k(\xi)
 \Phi_k\!\left(t(\xi)\right).
 $$
 
-In the M0 default, \(m=0\). The profile bank provides frequency-selective basis responses; it does not by itself provide spatial localization.
+In the M0 default, $m=0$. The profile bank provides frequency-selective basis responses; it does not by itself provide spatial localization.
 
 ## 3. Spectral filtering and spatial modulation
 
@@ -41,7 +41,7 @@ h_k(\xi)\,
 \right)\right].
 $$
 
-A conditioning network predicts raw gain fields \(g_{0,k}(u;q)\). Positivity is imposed by
+A conditioning network predicts raw gain fields $g_{0,k}(u;q)$. Positivity is imposed by
 
 $$
 g_k(u;q)=\gamma+\operatorname{softplus}(g_{0,k}(u;q)),
@@ -55,7 +55,7 @@ $$
 {\varepsilon+(G_{\rho_k}*g_k)(u;q)}.
 $$
 
-Here \(G_{\rho_k}\) is a normalized Gaussian smoothing kernel. The included implementation combines these components into the separable operator
+Here $G_{\rho_k}$ is a normalized Gaussian smoothing kernel. The included implementation combines these components into the separable operator
 
 $$
 \boxed{
@@ -105,7 +105,7 @@ $$
 \log\!\left(1+\frac{|S_p(u)|}{\varepsilon_{\mathrm{ro}}}\right)+b.
 $$
 
-The result \(\ell\) is a pixel-logit map. The wavelet aggregation and readout are downstream of the PDO-inspired operator; they should not be conflated with the operator itself.
+The result $\ell$ is a pixel-logit map. The wavelet aggregation and readout are downstream of the PDO-inspired operator; they should not be conflated with the operator itself.
 
 ## 6. Architecture diagram
 
