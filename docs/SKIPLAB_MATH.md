@@ -1,96 +1,164 @@
-# Skiplab — Mathematical Utilities
+# Skiplab — Loss Controls, Skip-Interface Model, and Exact Inference
 
-## Scope and included modules
+## Scope
 
-The public subset contains generic utilities in:
+The public `research/skiplab/` subset contains three modules:
 
-- `losses.py`: tensor-level segmentation objectives.
-- `stats_exact.py`: metric and statistical helper functions.
-- `model.py`: a generic U-Net implementation.
+- `losses.py`: a Dice+BCE baseline and Tversky-based reweighting controls.
+- `model.py`: a conventional four-level 2-D U-Net, feature-tap interface, skip override, and 1×1 linear probe.
+- `stats_exact.py`: exact sign-flip inference and Holm step-down adjustment.
 
-Dataset-coupled modules were intentionally excluded. This page describes the mathematical role of the included subset; it does not imply a validated end-to-end medical-imaging pipeline.
+This is a **partial research utility subset**, not a complete training/data pipeline. Dataset-coupled modules were intentionally excluded. The formulas below follow the included source; implementation details such as reduction axes and empty-slice handling matter.
 
-## 1. Binary segmentation notation
+## 1. Baseline objective: per-sample soft Dice + BCE
 
-Let \(p_i\in[0,1]\) be a predicted foreground probability and \(y_i\in\{0,1\}\) the corresponding target for voxel/pixel index \(i\). With numerical stabilizer \(\varepsilon>0\), the soft Dice coefficient is
+For sample (b), let (s_{bi}) be a logit, (p_{bi}=\sigma(s_{bi})), and (y_{bi}\in\{0,1\}) the target. Define
 
 $$
-D(p,y)=
-\frac{2\sum_i p_i y_i+\varepsilon}
-{\sum_i p_i+\sum_i y_i+\varepsilon},
+TP_b=\sum_i p_{bi}y_{bi},
 \qquad
-\mathcal L_{\mathrm{Dice}}=1-D(p,y).
+Q_b=\sum_i p_{bi}+\sum_i y_{bi}.
 $$
 
-For logits \(s_i\), binary cross-entropy with logits is
+The implementation computes soft Dice only over samples containing at least one foreground pixel:
 
 $$
-\mathcal L_{\mathrm{BCE}}=
--\frac{1}{N}\sum_{i=1}^{N}
-\left[
-y_i\log\sigma(s_i)
-+(1-y_i)\log(1-\sigma(s_i))
-\right].
-$$
-
-The logits formulation is numerically preferable to applying a sigmoid and then manually evaluating logarithms.
-
-A common composite objective is
-
-$$
-\mathcal L=
-\lambda_{\mathrm{Dice}}\mathcal L_{\mathrm{Dice}}
-+\lambda_{\mathrm{BCE}}\mathcal L_{\mathrm{BCE}},
-$$
-
-where the weights are design choices, not universal constants. The exact implementation and defaults should be read from `research/skiplab/losses.py`.
-
-## 2. Generalized Dice
-
-For classes \(c\), a weighted overlap form is
-
-$$
-D_{\mathrm{G}}=
-\frac{2\sum_c w_c\sum_i p_{ic}y_{ic}+\varepsilon}
-{\sum_c w_c\sum_i(p_{ic}+y_{ic})+\varepsilon}.
-$$
-
-Inverse-volume weighting is one possible choice for \(w_c\), but it requires careful handling of absent classes and small denominators. Do not assume every implementation uses the same weighting convention; consult the source for its precise reduction and stabilization behavior.
-
-## 3. Evaluation metrics
-
-For a binary prediction after thresholding, define true positives, false positives, and false negatives as \(TP\), \(FP\), and \(FN\). Then
-
-$$
-\operatorname{Precision}=\frac{TP}{TP+FP},
+D_b=\frac{2TP_b+\varepsilon}{Q_b+\varepsilon},
 \qquad
-\operatorname{Recall}=\frac{TP}{TP+FN},
+\mathcal L_{\mathrm{Dice}}
+=\frac{1}{|\mathcal P|}
+\sum_{b\in\mathcal P}(1-D_b),
+$$
+
+where \(\mathcal P=\{b:\sum_i y_{bi}>0\}\). If the batch has no positive samples, the Dice term returns a differentiable zero. This is not the same as averaging Dice over all slices.
+
+The BCE term is evaluated on the full batch:
+
+$$
+\mathcal L_{\mathrm{BCE}}
+=\operatorname{BCEWithLogits}(s,y).
+$$
+
+The baseline composition is
+
+$$
+\boxed{
+\mathcal L_{\mathrm{DiceBCE}}
+=w_D\mathcal L_{\mathrm{Dice}}
++w_B\mathcal L_{\mathrm{BCE}}.
+}
+$$
+
+The default weights are \(w_D=w_B=1\). The source uses \(\varepsilon=1\) for the Dice term.
+
+## 2. Tversky / focal-Tversky control
+
+For each positive sample, define
+
+$$
+FP_b=\sum_i p_{bi}(1-y_{bi}),
+\qquad
+FN_b=\sum_i(1-p_{bi})y_{bi},
 $$
 
 and
 
 $$
-\operatorname{Dice}=\frac{2TP}{2TP+FP+FN}.
+TI_b=
+\frac{TP_b+\varepsilon}
+{TP_b+\alpha FP_b+\beta FN_b+\varepsilon}.
 $$
 
-ROC AUC and average precision summarize ranking behavior across thresholds; they do not specify a clinically appropriate operating point. Threshold selection must be performed on validation data under a predeclared protocol, not tuned on a sealed test set.
+The focal form implemented in the source is
 
-## 4. Utility-level architecture
+$$
+\mathcal L_{\mathrm{FT}}=
+\frac{1}{|\mathcal P|}
+\sum_{b\in\mathcal P}(1-TI_b)^\gamma.
+$$
+
+Defaults are \(\alpha=0.3\), \(\beta=0.7\), and \(\gamma=0.75\), with \(\alpha+\beta=1\). Since \(\beta\) multiplies false negatives, \(\beta>\alpha\) weights missed positives more heavily than false positives. The implementation supports an optional per-sample weight; `inverse_size_weight` constructs weights proportional to
+
+$$
+w_b=(A_b+\varepsilon_A)^{-r},
+\qquad A_b=\sum_i y_{bi},
+$$
+
+then the Tversky module normalizes the weights over positive samples before averaging.
+
+The `TverskyBCE` control combines this overlap term with BCE:
+
+$$
+\mathcal L_{\mathrm{TverskyBCE}}
+=w_T\mathcal L_{\mathrm{FT}}+w_B\mathcal L_{\mathrm{BCE}}.
+$$
+
+**Interpretation boundary:** the repository's own module docstring describes this reweighting as a *confound control*, not as a proposed architectural fix. It is intended to test whether a measured small-lesion effect can be explained by loss weighting rather than by the encoder/skip interface.
+
+## 3. U-Net and intervention interface
+
+The included `UNet2D` is deliberately conventional: four encoder levels, max-pooling, a bottleneck, transposed-convolution upsampling, concatenative skip fusion, and a 1×1 output head. It does not include attention, Fourier, or wavelet blocks.
+
+For level \(i\), the encoder feature is \(E_i\), the standard skip is \(S_i=E_i\), the upsampled decoder feature is \(U_i\), and the concatenated fusion input is
+
+$$
+F_i=\operatorname{concat}(U_i,S_i).
+$$
+
+A fusion block produces \(C_i\), which is the decoder output at that level. The forward-tap interface exports these tensors under stable names. The skip-override path replaces only \(S_i\) at a selected level and recomputes the decoder, enabling controlled interventions. A separate 1×1 `LinearProbe` maps a feature tensor to a single-channel probability map.
 
 ```mermaid
-flowchart LR
-    P["Prediction tensor / logits"] --> L["Loss functions"]
-    Y["Ground-truth tensor"] --> L
-    P --> M["Metric helpers"]
-    Y --> M
-    P --> N["Generic U-Net module"]
-    N --> P
-    L --> O["Scalar objective"]
-    M --> R["Metric / test statistic"]
+flowchart TB
+    X["Input image"] --> E["Encoder: 4 levels"]
+    E --> B["Bottleneck"]
+    E --> S["Stored encoder skips"]
+    B --> U["Upsampling decoder"]
+    S --> CAT["Concatenate at each level"]
+    U --> CAT
+    CAT --> F["Fusion conv blocks"]
+    F --> H["1×1 segmentation head"]
+    F --> T["Feature taps / skip override"]
+    T --> P["1×1 linear probe"]
 ```
 
-## 5. Verification and limitations
+## 4. Exact statistical helpers
 
-The archive includes the generic utility files only. It does not include the omitted data-coupled feature/metric/data modules, and this release does not claim end-to-end benchmark validation for Skiplab. Mathematical definitions in this note are explanatory; implementation-specific behavior is determined by the source code.
+### Exact two-sided sign-flip test
+
+For paired subject-level effects \(v_1,\ldots,v_n\), the helper enumerates all sign assignments \(\epsilon_i\in\{-1,+1\}\) and compares the absolute signed sum with the observed absolute sum:
+
+$$
+p_{\mathrm{exact}}=
+\frac{
+\#\left\{\epsilon\in\{-1,+1\}^n:
+\left|\sum_i\epsilon_i v_i\right|
+\geq
+\left|\sum_i v_i\right|-\tau
+\right\}
+}{2^n}.
+$$
+
+The implementation removes NaNs, uses a small numerical tie tolerance \(\tau\), and refuses enumeration above its configured maximum subject count. It enumerates sign changes, **not permutations**.
+
+### Holm step-down adjustment
+
+For a family of \(m\) finite raw p-values sorted as \(p_{(1)}\leq\cdots\leq p_{(m)}\), the adjusted values are
+
+$$
+\widetilde p_{(i)}
+=
+\min\!\left(1,
+\max_{j\leq i}\{(m-j+1)p_{(j)}\}
+\right).
+$$
+
+The running maximum enforces monotonicity. These helpers provide deterministic inference utilities; they do not by themselves establish that a study design, endpoint, or sampling unit is valid.
+
+## 5. Evidence and limitations
+
+- The public subset contains the modules above, not the full original data/training stack.
+- The archive does not claim end-to-end benchmark validation for Skiplab in this release.
+- The mathematical descriptions are source-aligned documentation, not a substitute for checking the exact call path and configuration used in any experiment.
+- No dataset-derived patient outputs or restricted data are included.
 
 See [Skiplab README](../research/skiplab/README.md), [research status](../RESEARCH_STATUS.md), and [archive scope](../ARCHIVE_SCOPE.md).
