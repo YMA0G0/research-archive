@@ -45,7 +45,7 @@ Solid edges indicate parameter groups explicitly recorded in config.json. Dashed
 
 ## 4. Mathematical status
 
-The configuration names a learned symbol and includes spatial-scale, orientation, channel, dilation, and regularization parameters. However, it does not define the symbol as a mathematical function \(a(x,\xi)\), specify its input/output tensor contract, or provide the operation that consumes it. Writing a more specific LaTeX equation would therefore add unsupported assumptions.
+The configuration names a learned symbol and includes spatial-scale, orientation, channel, dilation, and regularization parameters. However, it does not define the symbol as a mathematical function $a(x,\xi)$, specify its input/output tensor contract, or provide the operation that consumes it. Writing a more specific LaTeX equation would therefore add unsupported assumptions.
 
 To document the mathematics rigorously, the original authorized source code and its method/specification notes are required. Until then, the correct status is **mathematical implementation not recoverable from the public snapshot**.
 
