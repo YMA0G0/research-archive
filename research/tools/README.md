@@ -55,7 +55,7 @@ The default manifest path is relative to the parent project root expected by thi
 
 ## 4. Relationship and data flow
 
-\`\`\`mermaid
+```mermaid
 flowchart TD
     P[Linux process table /proc] --> PU[procutil.py]
     PU --> LIST[Candidate PID listing]
@@ -65,7 +65,7 @@ flowchart TD
     SRC[Project source tree] --> SM[source_manifest.py]
     SM --> HASH[SHA-256 source manifest]
     HASH --> GATE[Added / modified / removed gate]
-\`\`\`
+```
 
 These are independent utilities. There is no shared runtime or common pipeline between them.
 
