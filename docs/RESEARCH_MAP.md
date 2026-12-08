@@ -1,56 +1,27 @@
-# RESEARCH_MAP.md
+# Research Map
 
-## Research Lines
+This map describes only material that is present in the current public repository tree. It does not describe the author's complete research portfolio.
 
-### 1. Skip / Lesion-Decodability (SPRH)
-Skip-feature diagnostic using a frozen 2D U-Net on BrainMetShare. Investigates whether lesion-decodable information survives feature-stride compression.
+## Included areas
 
-Status: Excluded from release (requires BrainMetShare-trained encoder and patient-specific features).
+| Area | Repository location | Current public status |
+|---|---|---|
+| Mathematical and statistical utilities | `research/skiplab/` | Selected source files and README |
+| PDO lesion framework | `research/src/pdo_lesion/` | Partial source snapshot; some documented module paths are absent |
+| PDOV3 | `research/PDOV3/` | Documentation, project metadata, and two reconstruction scripts |
+| LessIO legacy line | `research/synthetic_exp_lessio/` | README and configuration only; not a runnable experiment |
+| Experimental utilities | `research/tools/` | README and three Python utilities |
+| PDO lesion tests | `research/tests/pdo_lesion/` | Test files are present; passing status is not asserted |
 
-### 2. Wavelet–Symbol Gain (WSG)
-Image-conditioned PDO-style operators. Experiments on synthetic data.
+## Explicitly not included
 
-Status: Partially included (code may be generic; figure outputs with patient overlays excluded).
+- WSG research source code and results.
+- The separate literature-review collection.
+- BrainMetShare images, masks, identifiers, mappings, checkpoints, and patient-specific outputs.
+- Registration/deformation research materials not present in the current tree.
 
-### 3. Loss-Function Experiments
-Generic loss implementations on synthetic data.
+## Interpretation
 
-Status: Included (`research/skiplab/losses.py`).
+The included directories represent separate research and software efforts, not one unified framework. Similar terminology or conceptual motivation does not establish shared implementation, dependency, or validated intellectual lineage. Consult each project's files and commit history for more precise provenance.
 
-### 4. Registration / Deformation-Gating
-Equivariant / geometric-deep-learning foundations.
-
-Status: Not included in this release.
-
-### 5. PDO Synthetic Pilot
-Independent synthetic PDE framework (`src/pdo_lesion/`, `PDOV3/`).
-
-Status: Included.
-
-### 6. Microlocal PDO Feasibility
-Localized integral-driven adaptive symbol analysis using real BrainMetShare MRI slices.
-
-Status: Excluded (requires BrainMetShare data).
-
-### 7. LessIO Legacy Line
-v1 diagnostics on BrainMetShare (105 patients). v2 redesign explicitly NO-GO.
-
-Status: Included as historical reference (NO-GO design documented; implementation not authorized).
-
-### 8. Literature Review
-Review of small brain-metastasis detection/segmentation.
-
-Status: Included (subject to copyright check).
-
-## Topic Categories
-
-| Topic | Description | In Release |
-|-------|-------------|------------|
-| T01_sprh | SPR research line | No |
-| T04_medical_skip_diagnostic | Medical skip-diagnostic | No |
-| T06_microlocal_pdo_feasibility | Microlocal PDO | No |
-| T09_WSG_clean_line | WSG clean line | Partial |
-| T10_microlocal_PDO | Microlocal PDO feasibility | No |
-| T11_non_topical_artifacts | Non-topical artifacts | Yes |
-
----
+The repository is an archive. Inclusion should not be read as a claim of completeness, reproducibility, peer review, or clinical validity.
