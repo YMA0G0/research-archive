@@ -30,7 +30,7 @@ D_b=\frac{2TP_b+\varepsilon}{Q_b+\varepsilon},
 \sum_{b\in\mathcal P}(1-D_b),
 $$
 
-where \(\mathcal P=\{b:\sum_i y_{bi}>0\}\). If the batch has no positive samples, the Dice term returns a differentiable zero. This is not the same as averaging Dice over all slices.
+where $\mathcal P=\{b:\sum_i y_{bi}>0\}$. If the batch has no positive samples, the Dice term returns a differentiable zero. This is not the same as averaging Dice over all slices.
 
 The BCE term is evaluated on the full batch:
 
@@ -49,7 +49,7 @@ $$
 }
 $$
 
-The default weights are \(w_D=w_B=1\). The source uses \(\varepsilon=1\) for the Dice term.
+The default weights are $w_D=w_B=1$. The source uses $\varepsilon=1$ for the Dice term.
 
 ## 2. Tversky / focal-Tversky control
 
@@ -77,7 +77,7 @@ $$
 \sum_{b\in\mathcal P}(1-TI_b)^\gamma.
 $$
 
-Defaults are \(\alpha=0.3\), \(\beta=0.7\), and \(\gamma=0.75\), with \(\alpha+\beta=1\). Since \(\beta\) multiplies false negatives, \(\beta>\alpha\) weights missed positives more heavily than false positives. The implementation supports an optional per-sample weight; `inverse_size_weight` constructs weights proportional to
+Defaults are $\alpha=0.3$, $\beta=0.7$, and $\gamma=0.75$, with $\alpha+\beta=1$. Since $\beta$ multiplies false negatives, $\beta>\alpha$ weights missed positives more heavily than false positives. The implementation supports an optional per-sample weight; `inverse_size_weight` constructs weights proportional to
 
 $$
 w_b=(A_b+\varepsilon_A)^{-r},
@@ -99,13 +99,13 @@ $$
 
 The included `UNet2D` is deliberately conventional: four encoder levels, max-pooling, a bottleneck, transposed-convolution upsampling, concatenative skip fusion, and a 1×1 output head. It does not include attention, Fourier, or wavelet blocks.
 
-For level \(i\), the encoder feature is \(E_i\), the standard skip is \(S_i=E_i\), the upsampled decoder feature is \(U_i\), and the concatenated fusion input is
+For level $i$, the encoder feature is $E_i$, the standard skip is $S_i=E_i$, the upsampled decoder feature is $U_i$, and the concatenated fusion input is
 
 $$
 F_i=\operatorname{concat}(U_i,S_i).
 $$
 
-A fusion block produces \(C_i\), which is the decoder output at that level. The forward-tap interface exports these tensors under stable names. The skip-override path replaces only \(S_i\) at a selected level and recomputes the decoder, enabling controlled interventions. A separate 1×1 `LinearProbe` maps a feature tensor to a single-channel probability map.
+A fusion block produces $C_i$, which is the decoder output at that level. The forward-tap interface exports these tensors under stable names. The skip-override path replaces only $S_i$ at a selected level and recomputes the decoder, enabling controlled interventions. A separate 1×1 `LinearProbe` maps a feature tensor to a single-channel probability map.
 
 ```mermaid
 flowchart TB
@@ -125,7 +125,7 @@ flowchart TB
 
 ### Exact two-sided sign-flip test
 
-For paired subject-level effects \(v_1,\ldots,v_n\), the helper enumerates all sign assignments \(\epsilon_i\in\{-1,+1\}\) and compares the absolute signed sum with the observed absolute sum:
+For paired subject-level effects $v_1,\ldots,v_n$, the helper enumerates all sign assignments $\epsilon_i\in\{-1,+1\}$ and compares the absolute signed sum with the observed absolute sum:
 
 $$
 p_{\mathrm{exact}}=
@@ -138,11 +138,11 @@ p_{\mathrm{exact}}=
 }{2^n}.
 $$
 
-The implementation removes NaNs, uses a small numerical tie tolerance \(\tau\), and refuses enumeration above its configured maximum subject count. It enumerates sign changes, **not permutations**.
+The implementation removes NaNs, uses a small numerical tie tolerance $\tau$, and refuses enumeration above its configured maximum subject count. It enumerates sign changes, **not permutations**.
 
 ### Holm step-down adjustment
 
-For a family of \(m\) finite raw p-values sorted as \(p_{(1)}\leq\cdots\leq p_{(m)}\), the adjusted values are
+For a family of $m$ finite raw p-values sorted as $p_{(1)}\leq\cdots\leq p_{(m)}$, the adjusted values are
 
 $$
 \widetilde p_{(i)}
