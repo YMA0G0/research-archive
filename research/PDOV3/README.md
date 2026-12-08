@@ -10,7 +10,7 @@ The directory name PDOV3 is a project identifier, not a spelling error.
 
 ## 1. Mathematical design
 
-The proposed system separates the conditioning image \(q\) from the signal \(v\) acted on by the operator. A small CNN is intended to produce one spatial gain field per log-frequency band. For angular spatial frequency \(\xi\), define
+The proposed system separates the conditioning image $q$ from the signal $v$ acted on by the operator. A small CNN is intended to produce one spatial gain field per log-frequency band. For angular spatial frequency $\xi$, define
 
 $$
 \langle \xi\rangle_\kappa = \sqrt{\kappa^2+\|\xi\|^2},
@@ -29,7 +29,7 @@ $$
 \frac{1}{1+\exp(-(t-t_K)/\sigma)}.
 $$
 
-Let \(g_{0,k}(x)\) be the CNN-produced raw gain. Positivity and local-context normalization are specified as
+Let $g_{0,k}(x)$ be the CNN-produced raw gain. Positivity and local-context normalization are specified as
 
 $$
 g_k(x)=\gamma+\operatorname{softplus}(g_{0,k}(x)),
@@ -39,7 +39,7 @@ g_k(x)=\gamma+\operatorname{softplus}(g_{0,k}(x)),
 {\varepsilon+(G_{\rho_k}*g_k)(x)},
 $$
 
-where \(G_{\rho_k}\) is a normalized Gaussian context kernel. The symbol is
+where $G_{\rho_k}$ is a normalized Gaussian context kernel. The symbol is
 
 $$
 a_q(x,\xi)=
@@ -47,7 +47,7 @@ a_q(x,\xi)=
 \sum_{k=1}^{K}\widetilde g_k(x)\Phi_k(t(\xi)).
 $$
 
-With \(h_k(\xi)=\langle\xi\rangle_\kappa^m\Phi_k(t(\xi))\), the specified separable operator is
+With $h_k(\xi)=\langle\xi\rangle_\kappa^m\Phi_k(t(\xi))$, the specified separable operator is
 
 $$
 A_qv(x)=
@@ -57,11 +57,11 @@ h_k(\xi)\,\mathcal{F}(v)(\xi)
 \right](x).
 $$
 
-The specification calls for reflect padding around FFT operations, followed by cropping, to reduce periodic boundary artifacts. It also defines an adaptive context-scale option \(\rho_k=c\exp(-t_k)\) and a fixed-\(\rho\) ablation.
+The specification calls for reflect padding around FFT operations, followed by cropping, to reduce periodic boundary artifacts. It also defines an adaptive context-scale option $\rho_k=c\exp(-t_k)$ and a fixed-$\rho$ ablation.
 
 ## 2. Multiscale response and readout
 
-A radial wavelet bank is intended to isolate annular frequency bands at scales \(s_j\). For each scale,
+A radial wavelet bank is intended to isolate annular frequency bands at scales $s_j$. For each scale,
 
 $$
 W_{s_j}f=
@@ -70,7 +70,7 @@ W_{s_j}f=
 \right].
 $$
 
-The default non-cancelling aggregation is the \(L^p\) magnitude pool
+The default non-cancelling aggregation is the $L^p$ magnitude pool
 
 $$
 S_p(y)=

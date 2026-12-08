@@ -30,13 +30,13 @@ $$
 S(f) \propto \frac{1}{\|f\|^{\beta}},
 $$
 
-where \(\beta\) is sampled from the configured range. The lesion mask uses a smooth radial transition, implemented through a sigmoid of the distance-to-centre field:
+where $\beta$ is sampled from the configured range. The lesion mask uses a smooth radial transition, implemented through a sigmoid of the distance-to-centre field:
 
 $$
 M(x,y)=\sigma\!\left(\frac{r-d((x,y),(c_x,c_y))}{w}\right),
 $$
 
-where \(r\) is lesion radius and \(w\) is edge width. Positive images may contain multiple lesions; distractors are generated separately and are explicitly excluded from the lesion ground-truth mask.
+where $r$ is lesion radius and $w$ is edge width. Positive images may contain multiple lesions; distractors are generated separately and are explicitly excluded from the lesion ground-truth mask.
 
 Each split derives a deterministic sample seed from its configured split base and sample index. The generated sample contains image, lesion mask, image-level label, lesion radii/CNR/centres, distractor metadata, noise level, and sample index.
 
