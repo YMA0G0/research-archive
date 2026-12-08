@@ -40,7 +40,7 @@ where \(r\) is lesion radius and \(w\) is edge width. Positive images may contai
 
 Each split derives a deterministic sample seed from its configured split base and sample index. The generated sample contains image, lesion mask, image-level label, lesion radii/CNR/centres, distractor metadata, noise level, and sample index.
 
-\`\`\`mermaid
+```mermaid
 flowchart TD
     S[Split seed + sample index] --> R[Seeded random parameters]
     R --> B[1/f^beta background field]
@@ -60,7 +60,7 @@ flowchart TD
     M --> O[Sample + metadata]
     I --> O
     DM --> O
-\`\`\`
+```
 
 ## 3. Training objective and regularization
 
@@ -92,7 +92,7 @@ The training loop adds these terms only when their corresponding coefficients ar
 
 ## 4. Actual code-level flow versus missing components
 
-\`\`\`mermaid
+```mermaid
 flowchart TD
     C[configs/quick.yaml or synthetic.yaml] --> E[run.py CLI]
     E --> DS[data/synthetic.py]
@@ -104,7 +104,7 @@ flowchart TD
     TC[theory_checks.py] -. imports unavailable .-> OP[ops: gains, grid, PDO, wavelets]
     DL --> TR
     MOD -. expected model interface .-> TR
-\`\`\`
+```
 
 Solid edges indicate relationships visible in the included source. Dashed edges mark imported modules that are absent from this public tree. This is a source-availability diagram, not a claim that the full pipeline executes.
 
