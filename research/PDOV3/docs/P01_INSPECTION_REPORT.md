@@ -28,7 +28,7 @@ Matches the established project value. The file was not modified.
 
 ```
 $ cd src/pdo_lesion/ops2/pdo-lesion
-$ PYTHONPATH=src /data/projects/envPROJ/bin/python -m pytest -q
+$ PYTHONPATH=src python -m pytest -q
 ......................                                                   [100%]
 22 passed in 7.39s
 ```
@@ -57,8 +57,8 @@ Executed as:
 
 ```
 cd src/pdo_lesion/ops2/pdo-lesion
-PYTHONPATH=src /data/projects/envPROJ/bin/python -m pytest -q
-PYTHONPATH=src /data/projects/envPROJ/bin/python scripts/generate_data.py --config configs/data.yaml --out outputs/phase2/data
+PYTHONPATH=src python -m pytest -q
+PYTHONPATH=src python scripts/generate_data.py --config configs/data.yaml --out outputs/phase2/data
 ```
 
 Rationale: one import root, one test root, no duplicate `pdo_lesion` package, no chance of the two

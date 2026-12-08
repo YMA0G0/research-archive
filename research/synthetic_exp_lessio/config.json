@@ -1,7 +1,7 @@
 {
   "data_dir": "<DATASET_ROOT>",
-  "out_dir": "/home/USER/synthetic_exp_lessio/runs/learned_symbol_v1",
-  "prev_features_dir": "/home/USER/synthetic_exp_lessio/runs/local_2d_frequency_energy_v1/features",
+  "out_dir": "<REDACTED_OUTPUT_DIR>",
+  "prev_features_dir": "<REDACTED_PREV_FEATURES_DIR>",
   "size": 96,
   "n_dev_patients": 40,
   "n_test_patients": 65,

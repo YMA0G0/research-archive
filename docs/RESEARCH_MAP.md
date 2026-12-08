@@ -7,7 +7,7 @@ This map describes only material present in the current public repository tree. 
 | Area | Location | Technical entry point | Current public status |
 |---|---|---|---|
 | SKIPLAB | research/skiplab/ | [README](../research/skiplab/README.md), model.py, losses.py, stats_exact.py | Selected implementation files: U-Net, losses, exact statistical helpers |
-| PDO lesion framework | research/src/pdo_lesion/ | [README](../research/src/pdo_lesion/README.md), data/synthetic.py, train.py, run.py | Partial source snapshot; required models/ops/utils/eval imports are absent |
+| PDO lesion framework | research/src/pdo_lesion/ | source under `research/src/pdo_lesion/` (data/models/ops/eval/utils/train/run) and tests in `research/tests/pdo_lesion/` | Updated in v0.2.0; safe synthetic validation available |
 | PDOV3 | research/PDOV3/ | [README](../research/PDOV3/README.md), docs/AUTHORITATIVE_SPEC.md | Mathematical design and decision archive; full implementation absent |
 | LessIO legacy line | research/synthetic_exp_lessio/ | [README](../research/synthetic_exp_lessio/README.md), config.json | Configuration-only snapshot; not runnable |
 | Research utilities | research/tools/ | [README](../research/tools/README.md) | Three standalone utilities with distinct dependencies and assumptions |

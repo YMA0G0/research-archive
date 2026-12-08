@@ -1,10 +1,25 @@
 cff-version: 1.2.0
-message: "If you use this archive, please cite it as described below."
-title: "Youssef Magdy Research Archive"
-type: software
+title: "Research Archive"
+message: "Curated independent research archive by Youssef Magdy"
 authors:
-  - family-names: Magdy
-    given-names: Youssef
-version: 0.1.0
+  - name: "Youssef Magdy"
+    orcid: "0000-0000-0000-0000"
+    github: "YMA0G0"
+affiliation: null
+keywords:
+  - computational imaging
+  - mathematical methods
+  - medical image analysis
+  - lesion analysis
+  - synthetic experiments
+  - PDO framework
+version: 0.2.0
 date-released: "2026-12-08"
 repository-code: "https://github.com/YMA0G0/research-archive"
+preferred-citation:
+  type: software
+  title: "Research Archive"
+  authors:
+    - name: "Youssef Magdy"
+  year: 2026
+  url: "https://github.com/YMA0G0/research-archive"
