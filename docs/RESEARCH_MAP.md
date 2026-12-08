@@ -1,17 +1,28 @@
 # Research Map
 
-This map describes only material that is present in the current public repository tree. It does not describe the author's complete research portfolio.
+This map describes only material present in the current public repository tree. It does not describe the author's complete research portfolio. All paths below are directories within this repository; none is a Git submodule.
 
-## Included areas
+## Included subprojects
 
-| Area | Repository location | Current public status |
-|---|---|---|
-| Mathematical and statistical utilities | `research/skiplab/` | Selected source files and README |
-| PDO lesion framework | `research/src/pdo_lesion/` | Partial source snapshot; some documented module paths are absent |
-| PDOV3 | `research/PDOV3/` | Documentation, project metadata, and two reconstruction scripts |
-| LessIO legacy line | `research/synthetic_exp_lessio/` | README and configuration only; not a runnable experiment |
-| Experimental utilities | `research/tools/` | README and three Python utilities |
-| PDO lesion tests | `research/tests/pdo_lesion/` | Test files are present; passing status is not asserted |
+| Area | Location | Technical entry point | Current public status |
+|---|---|---|---|
+| SKIPLAB | research/skiplab/ | [README](../research/skiplab/README.md), model.py, losses.py, stats_exact.py | Selected implementation files: U-Net, losses, exact statistical helpers |
+| PDO lesion framework | research/src/pdo_lesion/ | [README](../research/src/pdo_lesion/README.md), data/synthetic.py, train.py, run.py | Partial source snapshot; required models/ops/utils/eval imports are absent |
+| PDOV3 | research/PDOV3/ | [README](../research/PDOV3/README.md), docs/AUTHORITATIVE_SPEC.md | Mathematical design and decision archive; full implementation absent |
+| LessIO legacy line | research/synthetic_exp_lessio/ | [README](../research/synthetic_exp_lessio/README.md), config.json | Configuration-only snapshot; not runnable |
+| Research utilities | research/tools/ | [README](../research/tools/README.md) | Three standalone utilities with distinct dependencies and assumptions |
+| PDO-lesion tests | research/tests/pdo_lesion/ | pytest test files | Test source is present; passing status is not asserted |
+
+## Architectural separation
+
+These directories are related by broad research themes, but they are not one unified software framework. In particular:
+
+- SKIPLAB's U-Net and loss implementations are not the missing PDO model/operator implementation.
+- The PDOV3 specification documents a proposed CNN-conditioned PDO; it does not prove that the partial source tree in research/src/pdo_lesion/ implements it.
+- LessIO's configuration names a learned-symbol experiment, but its implementation and outputs are not included.
+- The utilities under research/tools/ are independent scripts, not a common runtime pipeline.
+
+See the per-project README files for equations, architecture diagrams, tensor/data flow, and reproducibility limitations.
 
 ## Explicitly not included
 
@@ -22,6 +33,4 @@ This map describes only material that is present in the current public repositor
 
 ## Interpretation
 
-The included directories represent separate research and software efforts, not one unified framework. Similar terminology or conceptual motivation does not establish shared implementation, dependency, or validated intellectual lineage. Consult each project's files and commit history for more precise provenance.
-
-The repository is an archive. Inclusion should not be read as a claim of completeness, reproducibility, peer review, or clinical validity.
+The repository is an archive. Inclusion should not be read as a claim of completeness, reproducibility, peer review, or clinical validity. Historical specifications and experiment notes are project records; they are not independent verification that the described implementation or results exist in this public snapshot.
