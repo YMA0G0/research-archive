@@ -82,7 +82,7 @@ $$
 
 The design also names max pooling and signed linear summation as ablation choices. A deliberately small affine or 1×1-convolution readout maps the aggregated response to detection logits.
 
-\`\`\`mermaid
+```mermaid
 flowchart TD
     Q[Conditioning image q] --> CNN[Small CNN]
     CNN --> G0[Raw gain maps g0,k]
@@ -95,7 +95,7 @@ flowchart TD
     WB --> AGG[Scale magnitude aggregation S_p]
     AGG --> RO[Small readout]
     RO --> Y[Pixel-level detection logits]
-\`\`\`
+```
 
 This diagram represents the **specified design**, not modules available in the public source tree.
 
@@ -117,7 +117,7 @@ The specification additionally proposes test-time gain interventions, frozen-fea
 
 ## 4. What is actually present
 
-\`\`\`mermaid
+```mermaid
 flowchart LR
     SPEC[Authoritative mathematical specification] --> DOCS[Decision, experiment, and handoff records]
     META[pyproject.toml] --> ENV[Declared package metadata]
@@ -127,7 +127,7 @@ flowchart LR
     R2 --> OUT2[Per-function .disasm files]
     IMPL[Full PDO implementation] -. not included .-> SPEC
     TESTS[Specified test suite] -. not included .-> SPEC
-\`\`\`
+```
 
 | Included item | What it supports | What it does not establish |
 |---|---|---|
