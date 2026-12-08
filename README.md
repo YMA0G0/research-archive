@@ -7,6 +7,42 @@ This repository is a curated research archive, not a complete representation of 
 
 It is an evidence-calibrated public snapshot derived from a private research workspace. It is **not** a claim of clinical validation, dataset redistributability, or complete experimental closure.
 
+## Technical architecture and mathematical notes
+
+The documentation now has a dedicated architecture map and line-specific technical notes. GitHub renders the Mermaid diagrams and display-math equations below natively.
+
+```mermaid
+flowchart TB
+    A["Curated research archive"] --> B["Executable / tested subset"]
+    A --> C["Documentary / historical subset"]
+    A --> D["Release governance"]
+    B --> E["PDO-lesion synthetic pilot"]
+    B --> F["Skiplab utilities"]
+    C --> G["PDOV3 documentation"]
+    C --> H["LessIO archive record"]
+    D --> I["Scope, status, manifest, audit"]
+```
+
+The included PDO-lesion implementation uses a discrete separable image-conditioned Fourier-symbol construction:
+
+$$
+z_k(v)=\operatorname{crop}\!\left[
+\mathcal F^{-1}\!\left(
+h_k(\xi)\widehat{\operatorname{pad}(v)}(\xi)
+\right)\right],
+\qquad
+A(v;q)(u)=\operatorname{Re}\!\left[
+\sum_{k=1}^{K}\widetilde g_k(u;q)z_k(v)(u)
+\right].
+$$
+
+Fourier filtering and inverse transformation precede spatial gain modulation. The qualification **PDO-inspired** is intentional: the public claim is about the implemented discrete operator, not a proof of a general continuum PDO result.
+
+- [Architecture overview and repository map](docs/ARCHITECTURE_OVERVIEW.md)
+- [PDO-lesion operator: equations, execution order, and evidence boundary](docs/PDO_OPERATOR.md)
+- [Skiplab: segmentation objectives and metric mathematics](docs/SKIPLAB_MATH.md)
+- [PDOV3: documentary architecture map](docs/PDOV3_ARCHITECTURE.md)
+
 ## What this archive contains
 
 | Included line/artifact | What is included | Status |
@@ -56,11 +92,12 @@ Recorded result for this candidate: `94 passed, 7 warnings in 7.13s` (Python 3.1
 
 1. `ARCHIVE_SCOPE.md` — what is included/excluded and why.
 2. `RESEARCH_STATUS.md` — calibrated status per research line.
-3. `METHODOLOGY.md` — methods/architecture summaries.
-4. `reports/RESEARCH_LINE_PDO_LESION.md` — strongest included technical line.
-5. `SCIENTIFIC_LIMITATIONS.md` and `REDISTRIBUTION_STATUS.md` — hard boundaries.
-6. `REPRODUCIBILITY.md` and `RELEASE_AUDIT_REPORT.md` — what was actually verified.
-7. `docs/DATA_AND_ETHICS.md` and `docs/INTELLECTUAL_LINEAGE.md` — data/ethics and provenance context.
+3. `docs/ARCHITECTURE_OVERVIEW.md` — repository and evidence-flow diagrams.
+4. `docs/PDO_OPERATOR.md` — detailed equations and computational ordering.
+5. `reports/RESEARCH_LINE_PDO_LESION.md` — strongest included technical line.
+6. `SCIENTIFIC_LIMITATIONS.md` and `REDISTRIBUTION_STATUS.md` — hard boundaries.
+7. `REPRODUCIBILITY.md` and `RELEASE_AUDIT_REPORT.md` — what was actually verified.
+8. `docs/DATA_AND_ETHICS.md` and `docs/INTELLECTUAL_LINEAGE.md` — data/ethics and provenance context.
 
 ## Evidence boundary
 
