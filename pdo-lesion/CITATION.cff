@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using this metadata."
+title: "pdo-lesion"
+type: software
+version: "0.1.0"
+authors:
+  - family-names: "Magdy"
+    given-names: "Youssef"
+repository-code: "https://github.com/YMA0G0/research-archive"
+abstract: "Synthetic pilot package implementing a spatially parameterized, image-conditioned PDO-style operator for small-lesion detection research."
+keywords:
+  - computational imaging
+  - medical image analysis
+  - lesion analysis
+  - synthetic experiments
+  - pseudodifferential operator
