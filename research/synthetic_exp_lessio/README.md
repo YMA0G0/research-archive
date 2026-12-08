@@ -27,7 +27,7 @@ The configuration is evidence of recorded experimental parameters only. It does 
 
 ## 3. Evidence-bounded workflow view
 
-\`\`\`mermaid
+```mermaid
 flowchart TD
     CFG[config.json] --> DATA[Dataset and patient split settings]
     CFG --> PRE[Preprocessing and patch-sampling settings]
@@ -39,7 +39,7 @@ flowchart TD
     FEAT -. implementation absent .-> RUN
     LEARN -. implementation absent .-> RUN
     RUN -. outputs absent .-> RES[Historical results]
-\`\`\`
+```
 
 Solid edges indicate parameter groups explicitly recorded in config.json. Dashed edges indicate stages suggested by those parameter names but whose implementation and outputs are not included in this public snapshot. This is a map of configuration intent, not a recovered or verified pipeline.
 
