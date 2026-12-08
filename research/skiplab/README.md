@@ -10,7 +10,7 @@ The directory name `skiplab` is the project's established package name, not an i
 
 `model.py` implements a conventional four-level 2D U-Net. It is intentionally not an attention, Fourier, or wavelet architecture: the pilot uses an ordinary encoder–decoder as a controlled baseline. Each encoder level applies two Conv–BatchNorm–ReLU operations, followed by max pooling. The bottleneck doubles the channel width; the decoder upsamples, concatenates the corresponding encoder feature, and applies another two-convolution block.
 
-For input (x\in\mathbb{R}^{B\times C_{in}\times H\times W}), the encoder features are (E_i), and the decoder update at level (i) is
+For input $x\in\mathbb{R}^{B\times C_{in}\times H\times W}$, the encoder features are $E_i$, and the decoder update at level $i$ is
 
 $$
 U_i = \operatorname{Up}_i(H_{i+1}),\qquad
@@ -24,7 +24,7 @@ $$
 z = \operatorname{Conv}_{1\times1}(H_0).
 $$
 
-The model exposes intermediate tensors through `return_taps=True`. In this standard concatenation U-Net, the skip tensor is the encoder output ((S_i=E_i)) and the decoder block output is the fused representation ((D_i=C_i)). `forward_with_skip_override` supports a controlled intervention that replaces one skip tensor and recomputes the decoder.
+The model exposes intermediate tensors through `return_taps=True`. In this standard concatenation U-Net, the skip tensor is the encoder output ($S_i=E_i$) and the decoder block output is the fused representation ($D_i=C_i$). `forward_with_skip_override` supports a controlled intervention that replaces one skip tensor and recomputes the decoder.
 
 ```mermaid
 flowchart TD
@@ -53,7 +53,7 @@ flowchart TD
     H --> Z[Segmentation logits]
 ```
 
-The model also provides `LinearProbe`, a single (1\times1) convolution followed by sigmoid, for testing how much segmentation information is linearly accessible from a frozen feature map.
+The model also provides `LinearProbe`, a single $1\times1$ convolution followed by sigmoid, for testing how much segmentation information is linearly accessible from a frozen feature map.
 
 ## 2. Loss functions
 
