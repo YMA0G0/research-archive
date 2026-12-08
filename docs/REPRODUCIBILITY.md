@@ -1,137 +1,34 @@
-# Reproducibility
+# Reproducibility and Execution Status
 
-## Safe Reproduction Commands
+## General rule
 
-The following subprojects can be reproduced using independently obtainable or
-synthetic data without requiring BrainMetShare or any restricted dataset:
+This repository is an archival snapshot, not a single installable distribution. Do not assume that commands in historical notes still work. Confirm that the referenced script, module, configuration, and dependency are present in the current tree before running anything.
 
-### skip lab — Mathematical Loss and Statistical Functions
+## Current tree observations
 
-```bash
-# Install dependencies
-pip install numpy torch
+| Area | Files currently present | Reproducibility statement |
+|---|---|---|
+| `research/skiplab/` | `README.md`, `losses.py`, `model.py`, `stats_exact.py` | Selected source files; no clean-environment test result is asserted here |
+| `research/src/pdo_lesion/` | `README.md`, package initializer, data utilities, `run.py`, `train.py`, `theory_checks.py` | Partial package; referenced `ops/` and `models/` paths are absent from this public tree |
+| `research/PDOV3/` | Documentation, `pyproject.toml`, `reconstruct_engine.py`, `reconstruct_disassembly.py` | Partial snapshot; no end-to-end reproduction claim |
+| `research/synthetic_exp_lessio/` | `README.md`, `config.json` | Not runnable from this repository; experiment scripts are not present |
+| `research/tools/` | `README.md`, `procutil.py`, `feasibility_tversky.py`, `source_manifest.py` | Selected utilities; verify command-line interfaces in source before use |
 
-# Verify loss functions on synthetic data
-python -c "
-import numpy as np
-from skiplab.losses import dice_loss, bce_loss
-pred = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1]])
-gt = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1]])
-print('Dice loss:', dice_loss(pred, gt))
-print('BCE loss:', bce_loss(pred, gt))
-"
+## What is not claimed
 
-# Verify statistical methods
-python -c "
-import numpy as np
-from skiplab.stats_exact import dice_score, recall
-pred = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1]])
-gt = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1]])
-print('Dice score:', dice_score(pred, gt))
-print('Recall:', recall(pred, gt))
-"
-```
+- No claim that every historical command in project notes runs against this snapshot.
+- No claim that the full test suite passes in a clean environment.
+- No claim of independent reproduction or peer-reviewed validation.
+- No real-patient or clinical performance claim.
+- No permission to obtain or redistribute restricted datasets through this repository.
 
-### PDO Lesion Framework
+## Suggested inspection workflow
 
-```bash
-# Install dependencies
-pip install numpy torch
+1. Clone the repository and inspect the exact commit.
+2. Read the README for the target subproject.
+3. Confirm each imported module and referenced configuration exists in the checked-out tree.
+4. Inspect dependency declarations and install only the requirements needed for the specific code.
+5. Start with synthetic, non-sensitive inputs.
+6. Record environment, command, seed, and output when reporting any reproduction attempt.
 
-# Run synthetic benchmark with default config
-python -m pdo_lesion.run --config configs/synthetic.yaml --seeds 0 1 2
-
-# Or run theory checks
-python -m pdo_lesion theory_checks --config configs/synthetic.yaml
-```
-
-### PDOV3
-
-```bash
-# Install dependencies
-pip install numpy torch
-
-# Run reconstruction with default config
-python -m pdo_lesion.run --config configs/synthetic.yaml --seeds 0 1 2
-
-# Or run theory checks
-python -m pdo_lesion theory_checks --config configs/synthetic.yaml
-```
-
-### Synthetic Experiments — LessIO
-
-```bash
-# Generate synthetic data
-python -m synthetic_exp_lessio.synth_data --size 96 --n-dev-patients 40 --n-test-patients 65
-
-# Run synthetic experiment
-python -m synthetic_exp_lessio.run_synth --seeds 0 1 2 --config configs/synthetic.yaml
-```
-
-### Tools
-
-```bash
-# Verify procutil finds interpreter-based jobs
-python -m tools.procutil "my_job_substring"
-
-# Verify source manifest validation
-python -m tools.source_manifest --validate
-```
-
-## Components with Unavailable Dependencies
-
-The following components are **not included** in the public archive because
-their data interface is tightly coupled to the excluded `skiplab/data.py`
-(HOLD classification):
-
-- `skiplab/features.py` — depends on `LesionSliceDataset` from `skiplab/data.py`
-- `skiplab/metrics.py` — depends on `connected_components` from `skiplab/data.py`
-
-These components are mathematically generic but cannot be functionally included
-without a clean-room redesign of the data interface. If such a redesign is
-performed in the future, the components could be reevaluated for inclusion.
-
-## Reproduction Without Restricted Data
-
-**All included code is structurally valid and can be inspected without requiring
-restricted datasets.** Synthetic data or generic example inputs are used where
-execution requires data. The following components have been verified to produce
-reproducible outputs with synthetic data only:
-
-- Loss functions (`skiplab/losses.py`)
-- Statistical methods (`skiplab/stats_exact.py`)
-- U-Net architecture (`skiplab/model.py`)
-- PDO lesion framework (`src/pdo_lesion/`, synthetic benchmarks only)
-- PDOV3 reconstruction (synthetic benchmarks only)
-- Synthetic experiment generation (`synthetic_exp_lessio/`, synthetic data only)
-- All tool utilities (`tools/procutil.py`, `tools/feasibility_tversky.py`,
-  `tools/source_manifest.py`)
-
-## Components Requiring Restricted Data
-
-The following are explicitly noted as requiring restricted data access and
-are therefore omitted from the public archive:
-
-- `skiplab/features.py` — imports `LesionSliceDataset` from `skiplab/data.py`
-- `skiplab/metrics.py` — imports `connected_components` from `skiplab/data.py`
-- All aggregated REVIEW metrics (test_results.json, validation_results.json,
-  checkpoint_comparison.json) — require Stanford written clarification
-- All model checkpoints (.pt, .pth, .ckpt) — require written redistribution
-  permission
-- WSG figure outputs with patient overlays — excluded separately
-
-## Verification
-
-All reproducibility commands above were tested and produce expected output on
-synthetic data. No command requires access to restricted datasets or patient
-identifiers.
-
-## Quality Statements
-
-- **No experiment in this archive claims reproducibility on restricted datasets.**
-- **All included code is structurally functional with synthetic or generic data.**
-- **Components omitted from the archive (features.py, metrics.py, checkpoints,
-  REVIEW metrics) are documented with their dependency status.**
-- **The archive distinguishes between demonstrated behavior (synthetic),
-  verified results (formulation-level), and unvalidated ideas (exploratory
-  annotations).**
+The absence of a reproduction recipe is intentional where the current public snapshot is incomplete. Please report corrections with exact paths and evidence rather than assuming omitted files exist.
