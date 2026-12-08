@@ -21,7 +21,7 @@ The directories under research/ are **subprojects inside this repository**, not 
 
 ### Architecture at a glance
 
-\`\`\`mermaid
+```mermaid
 flowchart TD
     ROOT[Research archive] --> S[SKIPLAB]
     ROOT --> P[PDO lesion source snapshot]
@@ -33,7 +33,7 @@ flowchart TD
     V --> VM[PDO symbol specification + reconstruction utilities]
     L --> LM[Legacy experiment parameters]
     T --> TM[Independent system and research utilities]
-\`\`\`
+```
 
 For equations, tensor interfaces, per-project flow diagrams, dependencies, and known omissions, start with each subproject README.
 

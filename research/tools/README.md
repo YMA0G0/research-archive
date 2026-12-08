@@ -8,7 +8,7 @@ This directory contains three standalone Python utilities. It is not a unified C
 
 This utility inspects Linux /proc command lines and can send signals to matching processes. Its main safety rule is to filter candidates by argv[0] interpreter and exclude shell processes, reducing the chance of matching the command that launched the search itself.
 
-For a candidate process \(p\), the selection condition is effectively
+For a candidate process $p$, the selection condition is effectively
 
 $$
 \operatorname{match}(p)=
@@ -33,19 +33,19 @@ TI=\frac{TP+\epsilon}{TP+\alpha FP+\beta FN+\epsilon},
 \mathcal{L}=\mathcal{L}_{BCE}+(1-TI)^\gamma.
 $$
 
-The script uses \(\alpha=0.3\), \(\beta=0.7\), and \(\gamma=0.75\) in the recorded run configuration. These settings document the feasibility check; they are not a validated optimum. The script cannot run from this archive alone because it depends on a separate local project and dataset path.
+The script uses $\alpha=0.3$, $\beta=0.7$, and $\gamma=0.75$ in the recorded run configuration. These settings document the feasibility check; they are not a validated optimum. The script cannot run from this archive alone because it depends on a separate local project and dataset path.
 
 ## 3. Source change gate — source_manifest.py
 
 This utility computes SHA-256 hashes over a declared set of source directories and selected published reports. It deliberately excludes volatile run outputs such as live dashboards, checkpoints, probability maps, bytecode caches, and other run artifacts. The resulting manifest can be recorded, compared, or used to enforce a declared changed-path allowlist.
 
-For each included file \(f\), the recorded digest is
+For each included file $f$, the recorded digest is
 
 $$
 h_f=\operatorname{SHA256}(\operatorname{bytes}(f)).
 $$
 
-The verification result classifies paths as added, modified, or removed. With an explicit expected-path set \(E\), the gate fails if
+The verification result classifies paths as added, modified, or removed. With an explicit expected-path set $E$, the gate fails if
 
 $$
 \Delta_{changed}\\setminus E\\ne\\varnothing.
