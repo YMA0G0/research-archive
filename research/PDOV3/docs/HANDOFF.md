@@ -6,7 +6,7 @@
 - P03 key finding: learned spatial gains invert the sign of S_p lesion contrast (baseline S_p AUROC 0.343 vs identity 0.599); the frozen negative readout compensates to 0.657 pixel AUROC. Spatial alignment with image content — not gain magnitude or local smoothness — mediates the inversion. Gain magnitude is unidentifiable under rank metrics (homogeneity identity). Refit readout confirms the sign mechanism but does not improve AP.
 - **P03 audit correction (2026-11-22)**: Original `diagnostics.json` contained three critical bugs: (1) `checkpoint_sha256` held `config_sha256`, not the file hash; (2) pixel AP implementation had two mathematical defects producing AP ≈ 0.51 instead of true AP ≈ 0.014; (3) cross-band correlation reported max 0.956/min −0.379 instead of ≈ 0 (bands essentially uncorrelated). Corrected metrics are in `outputs/phase3_causal/diagnostic_audit_v2_20261122/corrected_pixel_metrics.json`. **See AUDIT_REPORT.md.**
 - P03 next action: **P04 factorial interventions** (A+B1, A+C1, B2+D) to test H4 interactions; requires explicit user approval before starting.
-- Working directory: /data/projects/proj26/skip_diag_pilot/PDOV3
+- Working directory: <SOURCE_REPO_ROOT_REDACTED>/PDOV3
 - Git hash: (see P01_INSPECTION_REPORT.md)
 - Python: 3.14.9; PyTorch: 2.14.0+cpu (confirmed installed in envPROJ)
 - Timestamp: 2026-11-22
@@ -55,10 +55,10 @@ PYTHONPATH=src python scripts/generate_data.py --config configs/data.yaml --size
 PYTHONPATH=src python scripts/run_p02.py --out outputs/phase2/smoke
 # → report with fingerprint, sizes, write_seconds, artifacts, disjoint: True, fig01 paths
 
-PYTHONPATH=src /data/projects/envPROJ/bin/python -m pytest tests/test_data_config.py tests/test_synthetic_core.py tests/test_synthetic_lesions.py tests/test_synthetic_distractors.py -q
+PYTHONPATH=src python -m pytest tests/test_data_config.py tests/test_synthetic_core.py tests/test_synthetic_lesions.py tests/test_synthetic_distractors.py -q
 # → 101 passed, 3 split-test statistical edge cases
 
-PYTHONPATH=src /data/projects/envPROJ/bin/python -m pytest tests/test_splits.py -q
+PYTHONPATH=src python -m pytest tests/test_splits.py -q
 # → 18 passed, 3 statistical edge cases (OOD radius sample size, noise sigma None)
 ```
 

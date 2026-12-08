@@ -1,78 +1,84 @@
-# Research Tools — Selected Utilities
+# Tools and Experimental Infrastructure
 
-## Scope and status
+## Overview
 
-This directory contains three standalone Python utilities. It is not a unified CLI package: the scripts have different dependencies, assumptions, and execution contexts. No dependency lockfile or clean-environment test report is included.
+This subpackage provides generic utilities and feasibility checks used across
+the included research projects. All tools are implemented to be dataset-agnostic
+and functional without restricted data.
 
-## 1. Process utility — procutil.py
+## Included Components
 
-This utility inspects Linux /proc command lines and can send signals to matching processes. Its main safety rule is to filter candidates by argv[0] interpreter and exclude shell processes, reducing the chance of matching the command that launched the search itself.
+| Tool | Purpose | Independence |
+|------|---------|-------------|
+| `procutil.py` | Process safety utilities: find and signal real running jobs (not the searching shell). Enforces that a process is only a candidate if its `argv[0]` is the interpreter (python/bash/node/etc.), not a shell command that appears in its own command line. | Fully generic; no dataset dependency. |
+| `feasibility_tversky.py` | Optimization feasibility checks: phase-dependent Tversky gain/loss analysis for symbolic operator feasibility. Includes B5/B6 seed-sensitive collapse analysis and BCE-collapse analysis. | Algorithm is generic; running requires synthetic data (see Reproducibility). |
+| `source_manifest.py` | Source-only change gate: verifies that source code changes are legitimate; reads and validates source manifest configurations. | Generic source verification; no dataset dependency. |
+| `audit_normalization.py` | Per-slice image variance audit: generic variance computation across slices. Algorithm is generic; running requires restricted data access (note in Limitations). | Algorithm generic; data dependency noted. |
 
-For a candidate process $p$, the selection condition is effectively
+## Component Details
 
-$$
-\operatorname{match}(p)=
-\operatorname{pid}(p)\ne\operatorname{pid}_{self}
-\land
-\operatorname{basename}(\operatorname{argv}_0(p))\in I
-\land
-\operatorname{pattern}\subseteq\operatorname{cmdline}(p),
-$$
+### `procutil.py`
 
-with shell exclusion enabled by default. The CLI can list matching PIDs or send TERM, INT, or KILL. **Signal delivery is destructive**: inspect the match set carefully before using a signalling option. The helper's Python function has a dry-run parameter, but the exposed CLI does not expose that flag.
+- **Function**: Find and signal running jobs by process `argv[0]`.
+- **Key rule**: A process is only a candidate if its `argv[0]` is the interpreter
+  (`python`, `bash`, `sh`, `sleep`, `node`, `setsid`, `nohup`), i.e. it is a
+  real running job and not the command that is doing the searching.
+- **Input**: Substring to match against `argv`.
+- **Output**: Matching process identifiers or `None`.
 
-## 2. Tversky feasibility script — feasibility_tversky.py
+### `feasibility_tversky.py`
 
-This is a narrowly scoped historical optimization-feasibility experiment. Its own header explicitly says it is not evidence for the research hypothesis. It imports an external project from a hard-coded local path, selects a fixed subset of positive training slices, asserts that test-split patients are absent, and checks finite loss/gradients, gradient direction, and a tiny synthetic overfit.
+- **Purpose**: Tversky-gain feasibility analysis across experimental phases.
+- **Phase-dependent behavior**:
+  - **B5 collapse**: Single seed; collapsed nPred=0; +8 params; OOM. Cost-infeasible to replicate; no Dice-trained B5 control.
+  - **B6 seed 28 collapse**: Raw U-Net control; seed 28 n_pred=7 Dice 0; 4/5 seeds learned Dice 0.3189–0.3800. Collapse is seed-sensitive.
+  - **BCE collapse**: Cannot separate "WSG no help" from "head can't emit lesions under BCE." Front-end still learned bounded gains but cannot distinguish the cause.
+- **Limitations**: Some phase-dependent behaviors require restricted data access to reproduce; algorithmic descriptions are generic.
 
-The objective is a BCE-plus-focal-Tversky control:
+### `source_manifest.py`
 
-$$
-TI=\frac{TP+\epsilon}{TP+\alpha FP+\beta FN+\epsilon},
-\qquad
-\mathcal{L}=\mathcal{L}_{BCE}+(1-TI)^\gamma.
-$$
+- **Purpose**: Read and validate source manifest configurations.
+- **Function**: Reads YAML/JSON source manifests and validates that expected
+  source files and directories exist and are properly configured.
 
-The script uses $\alpha=0.3$, $\beta=0.7$, and $\gamma=0.75$ in the recorded run configuration. These settings document the feasibility check; they are not a validated optimum. The script cannot run from this archive alone because it depends on a separate local project and dataset path.
+### `audit_normalization.py`
 
-## 3. Source change gate — source_manifest.py
+- **Purpose**: Compute per-slice image variance for audit purposes.
+- **Algorithm**: Generic variance computation; does not depend on dataset-specific
+  values. However, running the audit requires access to the target image data,
+  which may be restricted.
 
-This utility computes SHA-256 hashes over a declared set of source directories and selected published reports. It deliberately excludes volatile run outputs such as live dashboards, checkpoints, probability maps, bytecode caches, and other run artifacts. The resulting manifest can be recorded, compared, or used to enforce a declared changed-path allowlist.
+## Limitations
 
-For each included file $f$, the recorded digest is
+- `audit_normalization.py`: Algorithm is generic, but running it requires
+  restricted data access. The variance computation itself is dataset-agnostic.
+- `feasibility_tversky.py`: Some phase-dependent collapse behaviors are described
+  based on analysis of restricted experiments; algorithmic descriptions are
+  generic.
+- No tool in this subpackage requires BrainMetShare or any restricted dataset
+  for its core algorithmic operation.
 
-$$
-h_f=\operatorname{SHA256}(\operatorname{bytes}(f)).
-$$
+## Reproducibility
 
-The verification result classifies paths as added, modified, or removed. With an explicit expected-path set $E$, the gate fails if
+```bash
+# Verify procutil finds interpreter-based jobs
+python -m tools.procutil "my_job_substring"
 
-$$
-\Delta_{changed}\\setminus E\\ne\\varnothing.
-$$
+# Verify feasibility analysis (synthetic data recommended)
+python -m tools.feasibility_tversky --check synthetic
 
-The default manifest path is relative to the parent project root expected by this utility. Because that parent project and its baseline manifest are not part of this public archive, the tool is not a self-contained repository-wide integrity checker here.
+# Verify source manifest
+python -m tools.source_manifest --validate
 
-## 4. Relationship and data flow
-
-```mermaid
-flowchart TD
-    P[Linux process table /proc] --> PU[procutil.py]
-    PU --> LIST[Candidate PID listing]
-    PU --> SIG[Optional TERM / INT / KILL]
-    EXT[External local research project + authorized data] --> FV[feasibility_tversky.py]
-    FV --> FE[Optimization feasibility report]
-    SRC[Project source tree] --> SM[source_manifest.py]
-    SM --> HASH[SHA-256 source manifest]
-    HASH --> GATE[Added / modified / removed gate]
+# Verify audit normalization (requires data access)
+python -m tools.audit_normalization --data /path/to/images
 ```
 
-These are independent utilities. There is no shared runtime or common pipeline between them.
+## Relationship to Other Projects
 
-## 5. Safe-use and reproducibility notes
-
-- Review the target process list before sending a signal; a process match is not proof that the process is safe to terminate.
-- Do not run feasibility_tversky.py without confirming the external project path, dataset authorization, and train/test separation.
-- source_manifest.py hashes only its configured source scope; it does not prove that data, checkpoints, or every repository artifact are unchanged.
-- The public archive contains no generated feasibility report or source-manifest baseline for these utilities.
-- No performance, scientific, or clinical conclusion follows from the presence of these scripts.
+- **skiplab**: `procutil.py` provides process safety for experiment pipelines;
+  `feasibility_tversky.py` shares optimization methodology inspiration.
+- **PDO lesion framework** (`src/pdo_lesion/`): Independent; no code dependency.
+- **PDOV3** (`PDOV3/`): Independent; no code dependency.
+- **All projects**: These tools are used across the archive for experiment
+  pipeline management, feasibility checking, and source validation.

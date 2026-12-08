@@ -1,39 +1,39 @@
 # Archive Scope
 
-## Purpose
+## Scope statement
 
-This repository is a curated public snapshot of selected research files. It is not the complete private working archive, and inclusion does not certify that a project is complete, runnable, independently reproduced, peer reviewed, or clinically validated.
+This candidate is a **curated, sanitized subset** of a private research workspace. It includes only artifacts that are (a) directly relevant to the documented research lines, (b) safe to inspect without restricted data, and (c) not blocked by unresolved redistribution permission.
 
-## What is present
+The original source (local path redacted; commit `1a38d32f6d6718f803fcd1aa985377560188e731`) was treated as read-only. The previous staging release was not modified.
 
-The authoritative inventory is the current Git tree on the `master` branch. The main areas are:
+## Included (public release tree)
 
-| Path | Observed contents | Status |
+| Path | Classification | Rationale |
 |---|---|---|
-| `research/skiplab/` | README, losses, model, exact-statistics module | Selected source snapshot; verify dependencies and claims per file |
-| `research/src/pdo_lesion/` | README, package initializer, data utilities, run/train/theory-check modules | Partial package; do not assume all referenced modules or commands exist |
-| `research/PDOV3/` | README files, specification/decision records, project metadata, two reconstruction scripts | Archived snapshot; not certified as a complete package |
-| `research/synthetic_exp_lessio/` | README and `config.json` only | Documentation/configuration snapshot, not a runnable experiment package |
-| `research/tools/` | README and three Python utilities | Partial tool collection; only listed files are present |
-| `research/tests/pdo_lesion/` | Test modules for the included PDO lesion material | Presence of tests does not establish that the entire suite passes in a clean environment |
-| `research/configs/` | `quick.yaml` and `synthetic.yaml` | Configuration files; validate paths and consumers before use |
+| `research/src/pdo_lesion/**` | INCLUDE | Self-contained synthetic PDO-lesion source package copied from source commit; no dataset dependency observed. |
+| `research/tests/pdo_lesion/**` | INCLUDE | Synthetic/unit test suite for PDO-lesion package. |
+| `research/configs/{quick.yaml,synthetic.yaml}` | INCLUDE | Synthetic PDO-lesion configs; no restricted data paths. |
+| `research/skiplab/{losses.py,model.py,stats_exact.py,README.md}` | INCLUDE | Generic research utilities; reviewed for restricted-data coupling. |
+| `research/tools/{procutil.py,source_manifest.py,README.md}` | INCLUDE | Generic utility scripts; reviewed. |
+| `research/PDOV3/{README.md,README_PROMPT_PACK.md,pyproject.toml,docs/*.md}` | INCLUDE | Documentary PDOV3 materials; local-path references sanitized. |
+| `research/synthetic_exp_lessio/{README.md,config.json}` | INCLUDE | Archived exploratory LessIO documentation/config with redacted historical path/ID strings. |
+| Root `*.md`, `CITATION.cff`, manifests, validator script | INCLUDE | Required release documentation and integrity controls. |
 
-## Explicit omissions
+## Excluded / held (not in public release)
 
-- WSG research source and results are not included in this public snapshot.
-- The separate literature-review collection is not included.
-- BrainMetShare images, masks, patient identifiers, patient mappings, checkpoints, and patient-specific outputs are not distributed.
-- Permission-dependent dataset-derived results are not represented as cleared for redistribution.
-- The original private working tree and the nine existing private repositories are outside this repository.
+| Artifact class | Status | Reason |
+|---|---|---|
+| BrainMetShare images/masks/NIfTI/patient IDs/split files/predictions | EXCLUDE | Restricted dataset/patient-derived material; not redistributable. |
+| Model checkpoints/weights (`*.pt`, `*.pth`, `*.ckpt`) and run outputs/logs | EXCLUDE | Restricted-data provenance and/or unresolved redistribution permission; also risk of embedded paths/metadata. |
+| Sealed held-out test data (`experiments/m0_pdo_full_20epochs/heldout_test_data/test/images.npz`) | EXCLUDE | Explicitly sealed; never accessed. |
+| `research/PDOV3/reconstruct_disassembly.py` and `reconstruct_engine.py` | EXCLUDE | Pyc/disassembly utilities with internal hardcoded paths; no reproducibility value for released source. |
+| `research/tools/feasibility_tversky.py` | EXCLUDE | Depends on excluded BrainMetShare/run artifacts and embedded source-run paths; not safely releasable. |
+| `research/tools/audit_normalization.py` | EXCLUDE/HOLD | Utility references restricted dataset workflow; not included in this public tree. |
+| WSG/X1/SPRH/Hyper-Head/Microlocal run artifacts and source experiment outputs | HOLD/EXCLUDE | Mixed restricted-data provenance, incomplete verification, and redistribution uncertainty. |
+| Aggregate BrainMetShare-derived metrics/plots/CIs/summaries | HOLD | Redistribution permission unresolved (Stanford AIMI). |
 
-## Reproducibility boundary
+## Boundary rules
 
-Documentation may describe historical experiments or modules that are not present in this tree. Treat such references as historical context, not evidence that the corresponding code is included. In particular, the LessIO directory contains no experiment scripts beyond its README and configuration file.
-
-## Integrity manifest
-
-`PUBLIC_RELEASE_MANIFEST.csv` inventories files currently present in this repository using Git blob object IDs and byte sizes. A Git blob ID is not a SHA-256 digest of the raw file. The manifest deliberately labels the field accurately and does not claim a SHA-256 audit.
-
-## Local environment references
-
-This public documentation does not need local filesystem paths to identify the archive's origin. Refer to repository paths and commit identifiers instead.
+- No file in this tree may contain patient identifiers, medical images/masks, secrets, or original local usernames/paths.
+- No claim in this tree may exceed available evidence.
+- Unresolved legal permission => exclude material, keep question documented.

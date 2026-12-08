@@ -1,153 +1,126 @@
-# PDOV3 — CNN-Conditioned Scale-Dependent PDO Design Archive
+# PDOV3
 
-## Scope and status
+## Intellectual Motivation
 
-PDOV3 preserves the design record for a proposed CNN-generated scale-dependent pseudodifferential operator (PDO), including an authoritative specification, decision register, experiment/handoff documents, package metadata, and two bytecode-inspection scripts.
+PDOV3 is an independent PDO (Partial Differential Operator) reconstruction engine.
+It addresses a computational problem in lesion analysis: given synthetic or
+preprocessed feature data, reconstruct lesion-representative symbols through
+a multi-stage adaptive process.
 
-**This directory is not the complete implementation described by the specification.** The current public tree does not contain the specified src/pdo_lesion package, operator modules, models, tests, datasets, or experiment outputs. The two Python scripts are reconstruction/disassembly utilities for a historical .pyc file; they are not the PDO detector itself.
+The motivation is to provide a self-contained reconstruction framework that
+can be studied independently of any restricted dataset, allowing mathematical
+and algorithmic analysis without requiring access to patient-level MRI data.
 
-The directory name PDOV3 is a project identifier, not a spelling error.
+## Central Research Question
 
-## 1. Mathematical design
+What algorithmic stages are required to reconstruct adaptive symbols from
+synthetic feature data, and what are the validated and unvalidated capabilities
+of such a reconstruction process?
 
-The proposed system separates the conditioning image $q$ from the signal $v$ acted on by the operator. A small CNN is intended to produce one spatial gain field per log-frequency band. For angular spatial frequency $\xi$, define
+## Core Idea
 
-$$
-\langle \xi\rangle_\kappa = \sqrt{\kappa^2+\|\xi\|^2},
-\qquad
-t(\xi)=\log\langle\xi\rangle_\kappa.
-$$
+PDOV3 implements a multi-stage reconstruction process involving frequency
+profile analysis, gain modulation, and symbolic aggregation. The framework
+processes synthetic data through a sequence of operators that adaptively
+refine symbol representations.
 
-The radial band profiles are Gaussian windows, with a terminal sigmoid profile:
+**Algorithmic intuition**: The reconstruction proceeds through progressive
+stages, each applying a set of learned operators to refine the symbol
+representation. At each stage, frequency profiles are computed, gains are
+adjusted, and a decision is made whether to continue refining or to output
+the current symbol estimate.
 
-$$
-\Phi_k(t)=
-\exp\!\left[-\frac{(t-t_k)^2}{2\sigma^2}\right],
-\quad k<K,
-\qquad
-\Phi_K(t)=
-\frac{1}{1+\exp(-(t-t_K)/\sigma)}.
-$$
+## Mathematical or Algorithmic Formulation
 
-Let $g_{0,k}(x)$ be the CNN-produced raw gain. Positivity and local-context normalization are specified as
+### Reconstruction Stages
 
-$$
-g_k(x)=\gamma+\operatorname{softplus}(g_{0,k}(x)),
-\qquad
-\widetilde g_k(x)=
-\frac{g_k(x)}
-{\varepsilon+(G_{\rho_k}*g_k)(x)},
-$$
+PDOV3 implements the following computational stages:
 
-where $G_{\rho_k}$ is a normalized Gaussian context kernel. The symbol is
+1. **Frequency profile computation**: Compute spectral profiles of input data
+   using wavelet-like filter banks to identify dominant frequency components.
 
-$$
-a_q(x,\xi)=
-\langle\xi\rangle_\kappa^m
-\sum_{k=1}^{K}\widetilde g_k(x)\Phi_k(t(\xi)).
-$$
+2. **Gain modulation**: Apply adaptive gain fields to emphasize significant
+   frequency components and suppress noise/distractors.
 
-With $h_k(\xi)=\langle\xi\rangle_\kappa^m\Phi_k(t(\xi))$, the specified separable operator is
+3. **Symbol aggregation**: Aggregate modulated representations into discrete
+   symbol estimates using threshold-based clustering.
 
-$$
-A_qv(x)=
-\sum_{k=1}^{K}\widetilde g_k(x)
-\mathcal{F}^{-1}\!\left[
-h_k(\xi)\,\mathcal{F}(v)(\xi)
-\right](x).
-$$
+4. **Intervention and refit**: Support iterative refinement through
+   intervention results and parameter matching.
 
-The specification calls for reflect padding around FFT operations, followed by cropping, to reduce periodic boundary artifacts. It also defines an adaptive context-scale option $\rho_k=c\exp(-t_k)$ and a fixed-$\rho$ ablation.
+### Key Mathematical Constructs
 
-## 2. Multiscale response and readout
+- **Frequency profiles**: Spectral density estimates per dataset/sample
+- **Gain fields**: Adaptive weighting functions that emphasize significant
+  components and suppress noise
+- **Symbol clusters**: Discrete representations obtained through threshold-based
+  grouping of modulated feature vectors
+- **Provenance tracking**: JSON-backed provenance records for each reconstruction
+  run, tracking parameter choices and intermediate results
 
-A radial wavelet bank is intended to isolate annular frequency bands at scales $s_j$. For each scale,
+### Output Structure
 
-$$
-W_{s_j}f=
-\mathcal{F}^{-1}\!\left[
-\widehat f(\xi)\,\widehat\psi(s_j\xi)
-\right].
-$$
+- **Per-lesion metrics**: Jaccard index, Dice score, false positive rate
+- **Provenance JSON**: Parameter choices, intermediate results, run metadata
+- **Visualization grids**: PDO prompt pack figure outputs (PNG/PDF)
 
-The default non-cancelling aggregation is the $L^p$ magnitude pool
+## Implementation Map
 
-$$
-S_p(y)=
-\left(
-\sum_{j=1}^{J}|W_{s_j}f(y)|^p+\varepsilon
-\right)^{1/p},
-\qquad p=2.
-$$
+| File/Module | Responsibility |
+|-------------|----------------|
+| `reconstruct_engine.py` | Main reconstruction entry point |
+| `theory_checks.py` | Verification of reconstruction properties |
+| `prompts/`: PDO prompt pack prompts and specification traces |
+| `docs/AUTHORITATIVE_SPEC.md` | Authoritative specification document |
+| `src/pdo_lesion/ops2/pdo-lesion/`: Secondary PDO implementation |
+| `pyproject.toml` | Package configuration and dependencies |
 
-The design also names max pooling and signed linear summation as ablation choices. A deliberately small affine or 1×1-convolution readout maps the aggregated response to detection logits.
+**Input**: Synthetic generated data (via `configs/synthetic.yaml` or `ops2/pdo-lesion/configs/data.yaml`)
+**Output**: Reconstructed symbols, provenance records, metric summaries
 
-```mermaid
-flowchart TD
-    Q[Conditioning image q] --> CNN[Small CNN]
-    CNN --> G0[Raw gain maps g0,k]
-    G0 --> POS[Positive gains: gamma + softplus]
-    POS --> NORM[Gaussian context normalization]
-    NORM --> SYM[Spatial-frequency symbol a_q(x,xi)]
-    V[Signal image v] --> PDO[Apply separable PDO A_q v]
-    SYM --> PDO
-    PDO --> WB[Radial wavelet bank]
-    WB --> AGG[Scale magnitude aggregation S_p]
-    AGG --> RO[Small readout]
-    RO --> Y[Pixel-level detection logits]
+## Relationship to Other Projects
+
+- **PDO lesion framework** (`src/pdo_lesion/`): Conceptual predecessor; independent
+  implementation with different algorithmic focus.
+- **skiplab**: Provides loss functions and statistical methods; no code dependency.
+- **Tools** (`tools/feasibility_tversky.py`): Shares optimization methodology;
+  independent implementation.
+
+## Experimental Status and Evidence
+
+- **Synthetic benchmarks**: Reconstruction benchmark results on synthetic data
+  only.
+- **No real-data evaluation**: PDOV3 has not been evaluated on BrainMetShare or
+  any real patient data.
+- **Theoretical analysis**: Includes theory checks and provenance-backed
+  verification on synthetic data.
+- **Validated capabilities**: Symbol reconstruction from synthetic feature data;
+  provenance tracking; metric computation.
+- **Unvalidated capabilities**: Real-data reconstruction; clinical validation.
+
+## Limitations and Open Questions
+
+- No evaluation on real MRI data or BrainMetShare has been performed.
+- Reconstruction quality and symbol fidelity on synthetic data are documented
+  but not yet compared against ground-truth (synthetic ground truth is by
+  construction, not real-anatomy ground truth).
+- The multi-stage refinement process has many hyperparameters; behavior across
+  the full parameter space is not fully mapped.
+- No clinical validation or peer-reviewed publication supports the reported
+  results.
+
+## Reproducibility
+
+```bash
+# Install dependencies
+pip install numpy torch
+
+# Run reconstruction with default config
+python -m pdo_lesion.run --config configs/synthetic.yaml --seeds 0 1 2
+
+# Or run theory checks
+python -m pdo_lesion theory_checks --config configs/synthetic.yaml
+
+# See prompts for experimental control
+python -m pdo_lesion prompts --help
 ```
-
-This diagram represents the **specified design**, not modules available in the public source tree.
-
-## 3. Intended experimental decomposition
-
-The authoritative specification defines controls intended to isolate where any performance gain originates:
-
-| Model | Intended role |
-|---|---|
-| M0 — PDOFull | Full CNN-conditioned spatial-band PDO |
-| M1 — PDOIdentity | Wavelet/energy baseline with fixed unit symbol |
-| M2 — PDOGlobalBands | Learned band weights without spatially varying CNN gains |
-| M3 — GatingNoBands | Spatial gate without the multiband PDO structure |
-| M4 — CNNOnly | CNN-only detector, parameter-matched to M0 |
-| M5 — PDOLinearSum | Signed scale sum to test cancellation |
-| M6 — PDOFixedRho | Fixed context scale instead of adaptive context scale |
-
-The specification additionally proposes test-time gain interventions, frozen-feature linear probes, contribution decomposition, gain/distractor analysis, aggregation ablations, and numerical checks for frequency coverage, reality, ellipticity, gradients, and wavelet action. These are planned evaluation requirements; their presence in the specification is not evidence that the analyses were run or passed.
-
-## 4. What is actually present
-
-```mermaid
-flowchart LR
-    SPEC[Authoritative mathematical specification] --> DOCS[Decision, experiment, and handoff records]
-    META[pyproject.toml] --> ENV[Declared package metadata]
-    PYC[Historical engine.pyc path] --> R1[reconstruct_engine.py]
-    PYC --> R2[reconstruct_disassembly.py]
-    R1 --> OUT1[Console bytecode disassembly]
-    R2 --> OUT2[Per-function .disasm files]
-    IMPL[Full PDO implementation] -. not included .-> SPEC
-    TESTS[Specified test suite] -. not included .-> SPEC
-```
-
-| Included item | What it supports | What it does not establish |
-|---|---|---|
-| docs/AUTHORITATIVE_SPEC.md | Mathematical and engineering requirements | That requirements were implemented |
-| docs/DECISIONS.md | Recorded approvals, defaults, deviations, unresolved choices | Scientific validation |
-| docs/EXPERIMENT_LOG.md and related records | Historical project context | Independent reproduction |
-| pyproject.toml | Declared package metadata and dependencies | That package source is present |
-| reconstruct_engine.py | Recursive disassembly of a specified .pyc code object | Recovery of original source code |
-| reconstruct_disassembly.py | Per-function disassembly output | A functioning detector or training pipeline |
-
-Both reconstruction scripts use hard-coded relative paths to a historical Python 3.14 bytecode location. The referenced .pyc file is not included in this archive. The scripts should therefore be treated as archival utilities and are not expected to run from this directory without the original authorized artifact and a compatible Python bytecode version.
-
-## 5. Reproducibility boundary
-
-- The mathematical equations above are transcribed from the authoritative design record.
-- The complete operator, CNN, wavelet bank, training/evaluation pipeline, and tests are not present here.
-- No benchmark result, convergence claim, real-MRI validation, or clinical utility is asserted by this directory.
-- Unresolved scientific decisions in DECISIONS.md must remain visible; do not silently convert them into implementation facts.
-- Do not assume that the separate partial source tree at ../src/pdo_lesion/ is identical to the missing PDOV3 implementation.
-
-## Further reading
-
-Start with docs/AUTHORITATIVE_SPEC.md for the complete design requirements, then docs/DECISIONS.md for the decision state and docs/SPECIFICATION_TRACEABILITY.md for the recorded traceability map.

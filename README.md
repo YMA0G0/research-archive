@@ -1,74 +1,75 @@
-# Youssef Magdy — Research Archive
+# Research Archive (Curated v0.2.0 Candidate)
 
-**Author:** Youssef Magdy  
-**GitHub:** [@YMA0G0](https://github.com/YMA0G0)
+**Author:** Youssef Magdy (`@YMA0G0`)  
+**Repository:** https://github.com/YMA0G0/research-archive
 
-This repository is a curated public snapshot of selected research notes, source code, and project documentation in computational imaging and mathematical methods for medical image analysis.
+This repository is a curated research archive, not a complete representation of the author's entire research portfolio.
 
-It is an archive, not a claim that every included project is complete, executable, independently validated, or clinically evaluated. Read each subproject's technical README and status notes before relying on it.
+It is an evidence-calibrated public snapshot derived from a private research workspace. It is **not** a claim of clinical validation, dataset redistributability, or complete experimental closure.
 
-## Repository architecture
+## What this archive contains
 
-The directories under research/ are **subprojects inside this repository**, not independent Git submodules. They preserve distinct code and research lines; shared terminology does not imply a shared implementation or dependency graph.
+| Included line/artifact | What is included | Status |
+|---|---|---|
+| PDO-lesion synthetic pilot | Source code, synthetic configs, pytest suite, theory-check code | Implemented + software-tested (synthetic) |
+| Skiplab utilities (subset) | `losses.py`, `model.py`, `stats_exact.py` | Implemented, limited validation |
+| Tools (subset) | `procutil.py`, `source_manifest.py` | Implemented utility code |
+| PDOV3 (documentary subset) | README/metadata/docs only | Historical/documentary; no executable reconstruction package claim |
+| LessIO (archived exploratory) | Sanitized config + README/status note | Archived exploratory; NO-GO design decision documented |
 
-| Subproject | Location | Technical contents | Public status |
-|---|---|---|---|
-| SKIPLAB | research/skiplab/ | 2D U-Net, segmentation objectives, exact sign-flip and Holm helpers | Selected source snapshot; no full experiment/data package |
-| PDO lesion framework | research/src/pdo_lesion/ | Synthetic data generator, training-loop fragment, CLI and theory-check source | Partial source; imported model/ops/utils/eval packages are missing |
-| PDOV3 | research/PDOV3/ | CNN-conditioned scale-dependent PDO specification, decision records, bytecode inspection scripts | Design archive; full detector implementation is not included |
-| LessIO | research/synthetic_exp_lessio/ | Legacy learned-symbol experiment configuration | README + config only; not runnable |
-| Research tools | research/tools/ | Process inspection/signalling, Tversky feasibility check, source hash gate | Three selected standalone utilities |
+## What this archive does NOT contain
 
-### Architecture at a glance
+- BrainMetShare images, masks, NIfTI files, patient identifiers, split manifests with identifiers, or patient-level predictions.
+- Model checkpoints/weights, training caches, run outputs, logs, or dataset-derived metrics/plots/summaries derived from restricted data.
+- Sealed held-out test data.
+- Any material whose redistribution permission is unresolved.
+- WSG/X1/SPRH/Hyper-Head/Microlocal run artifacts (kept out due to restriction/provenance/validation uncertainty).
 
-```mermaid
-flowchart TD
-    ROOT[Research archive] --> S[SKIPLAB]
-    ROOT --> P[PDO lesion source snapshot]
-    ROOT --> V[PDOV3 design archive]
-    ROOT --> L[LessIO configuration archive]
-    ROOT --> T[Research tools]
-    S --> SM[U-Net + losses + exact statistics]
-    P --> PM[Synthetic data + partial training code]
-    V --> VM[PDO symbol specification + reconstruction utilities]
-    L --> LM[Legacy experiment parameters]
-    T --> TM[Independent system and research utilities]
+## Executable vs documentary
+
+| Component | Executable in this archive? | Evidence boundary |
+|---|---|---|
+| PDO-lesion synthetic package (`research/src/pdo_lesion`, `research/tests/pdo_lesion`, `research/configs`) | Yes (safe synthetic validation) | Software-tested synthetic behavior only; no clinical validation. |
+| Skiplab utilities subset (`research/skiplab`) | Partially (importable utilities) | Limited verification; no end-to-end benchmark/restricted-data pipeline. |
+| Tools subset (`research/tools`) | Partially (utility scripts) | Utility-level only. |
+| PDOV3 (`research/PDOV3`) | Documentary only | No runnable validated reconstruction pipeline in this archive. |
+| LessIO (`research/synthetic_exp_lessio`) | Documentary/config only | Archived exploratory; NO-GO documented. |
+
+## Permission / reuse boundary
+
+- No open-source license is granted. No permission is granted to reuse, redistribute, or create derivative works except as allowed by applicable law.
+- BrainMetShare/Stanford AIMI redistribution permission is unresolved for dataset-derived materials; such materials are excluded.
+- If rights/provenance are unclear, material is excluded rather than published.
+
+## Safe validation (no training, no restricted data)
+
+```bash
+# from release root
+python -m py_compile $(find research -name '*.py' -print)
+PYTHONPATH=research python -m pytest -q research/tests/pdo_lesion
+python scripts/validate_release.py --root .
 ```
 
-For equations, tensor interfaces, per-project flow diagrams, dependencies, and known omissions, start with each subproject README.
+Recorded result for this candidate: `94 passed, 7 warnings in 7.13s` (Python 3.14.10, pytest 9.1.1, numpy 2.4.6, torch 2.14.0+cu130) on 2026-12-08. See `REPRODUCIBILITY.md`.
 
-## Important scope notes
+## Reading order
 
-- This repository is a curated subset. It is not the complete private working archive.
-- WSG research source/results and the separate literature-review collection are **not included** in this public snapshot.
-- The presence of a project directory or README does not imply that its implementation is complete.
-- No clinical utility, diagnostic performance, or external reproducibility claim is made by this archive.
-- Dataset files, patient identifiers, images, masks, mappings, model checkpoints, and patient-specific outputs are excluded.
-- No BrainMetShare data or permission-dependent material is licensed or redistributed here.
+1. `ARCHIVE_SCOPE.md` — what is included/excluded and why.
+2. `RESEARCH_STATUS.md` — calibrated status per research line.
+3. `METHODOLOGY.md` — methods/architecture summaries.
+4. `reports/RESEARCH_LINE_PDO_LESION.md` — strongest included technical line.
+5. `SCIENTIFIC_LIMITATIONS.md` and `REDISTRIBUTION_STATUS.md` — hard boundaries.
+6. `REPRODUCIBILITY.md` and `RELEASE_AUDIT_REPORT.md` — what was actually verified.
+7. `docs/DATA_AND_ETHICS.md` and `docs/INTELLECTUAL_LINEAGE.md` — data/ethics and provenance context.
 
-## Reproducibility
+## Evidence boundary
 
-Reproducibility is project-specific. Some directories are documentation-only or incomplete, and some code depends on modules, data interfaces, or external local paths that are not part of this public snapshot. Do not assume that a command mentioned in an older note is currently executable. Check the current tree, dependencies, and project README before attempting a run.
+- **Software tests passed** means the included pytest suite passed in the recorded environment.
+- **Implemented** means code/docs exist.
+- **Executed** means run artifacts/logs exist.
+- **Validated** means evidence supports the stated claim within scope.
+- None of the above implies clinical validity or permission to redistribute restricted dataset derivatives.
 
-No benchmark result should be treated as independently verified solely because it appears in historical notes. Dataset-specific results are not included as a public performance claim.
+## License / permission
 
-## Directory naming
-
-The current project-directory names were reviewed against their own README files, configuration labels, and internal references. No directory name was conclusively identified as an accidental spelling error:
-
-- skiplab is the established Python package name.
-- PDOV3 is the project identifier used by its documentation.
-- synthetic_exp_lessio is the established legacy LessIO path and appears in its own configuration.
-- pdo_lesion is the package name used by the source imports.
-
-These names are therefore preserved. Renaming them without evidence would risk breaking imports, paths, and historical references.
-
-## Citation
-
-See [CITATION.cff](CITATION.cff) for repository citation metadata. No DOI is asserted here.
-
-## Licensing and reuse
-
-The repository is publicly viewable, but **no explicit open-source license is granted at this time**. Public availability is not a grant of permission to copy, modify, redistribute, or commercially use the contents. Third-party components remain subject to their own applicable terms and notices. Preserve existing attribution and copyright notices.
-
-Do not infer an MIT, Apache-2.0, GPL, or public-domain license from the repository being public.
+No open-source license is granted. See `LICENSE_STATUS.md` and `REDISTRIBUTION_STATUS.md`.
