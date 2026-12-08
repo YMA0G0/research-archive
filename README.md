@@ -1,99 +1,43 @@
 # Youssef Magdy — Research Archive
 
-## Author
+**Author:** Youssef Magdy  
+**GitHub:** [@YMA0G0](https://github.com/YMA0G0)
 
-**Youssef Magdy**
+This repository is a curated public snapshot of selected research notes, source code, and project documentation in computational imaging and mathematical methods for medical image analysis.
 
-GitHub: [@YMA0G0](https://github.com/YMA0G0)
+It is an archive, not a claim that every included project is complete, executable, independently validated, or clinically evaluated. Read each subproject's status and limitations before relying on it.
 
-This repository preserves independently authored research methods, implementations,
-experiments, and methodological documentation in computational imaging, mathematical
-methods for medical image analysis, lesion analysis and segmentation research,
-statistical methodology, and synthetic computational experiments.
+## Repository map
 
-## Research Map
+| Area | What is present | Status |
+|---|---|---|
+| SKIPLAB | Selected mathematical and computational research material | Archived; inspect the included files and their stated dependencies |
+| PDO lesion framework | Documentation and selected implementation material | Incomplete; not represented as a self-contained runnable package |
+| PDOV3 | Documentation and selected reconstruction-related material | Archived; completeness and reproducibility are not established |
+| Synthetic experiments — LessIO | README and configuration material | Documentation/configuration snapshot only; not a complete runnable experiment |
+| Tools | Selected research utilities and documentation | Partial; verify each referenced tool exists before use |
 
-A concise conceptual map of the included subprojects:
+## Important scope notes
 
-| Subproject | Description | Status |
-|------------|-------------|--------|
-| skip lab / mathematical research utilities | Loss functions, statistical methods, generic U-Net architecture | Included |
-| PDO lesion framework | Independent PDE-based diagnostic framework | Included |
-| PDOV3 | PDO reconstruction engine | Included |
-| Synthetic experiments — LessIO | Legacy line; v1 on BrainMetShare but v2 explicitly NO-GO | Included as archived |
-| WSG — archived exploratory research | Image-conditioned multiscale multiplier research line | Included as archived |
-| Tools and experimental infrastructure | Process safety, feasibility checks, source manifests | Included |
-
-## Recommended Reading Sequence
-
-1. **Foundations**: skip lab loss functions and statistical methods (`skiplab/losses.py`, `skiplab/stats_exact.py`)
-2. **Frameworks**: PDO lesion framework (`src/pdo_lesion/`) and PDOV3 reconstruction engine (`PDOV3/`)
-3. **Synthetic experiments**: Synthetic benchmark configurations (`configs/synthetic.yaml`)
-4. **Tools**: Process utilities and feasibility checks (`tools/procutil.py`, `tools/feasibility_tversky.py`)
-5. **Archive scope and limitations**: This document and the intellectual lineage
-
-## Subproject Directory
-
-Each included subproject has its own intellectual entry point (README) with motivation,
-core idea, mathematical formulation, implementation map, inputs/outputs, limitations,
-and reproducibility instructions. See the individual subproject directories for details.
+- This repository is a curated subset. It is not the complete private working archive.
+- WSG research source/results and the separate literature-review collection are **not included** in this public snapshot.
+- The presence of a project directory or README does not imply that its implementation is complete.
+- No clinical utility, diagnostic performance, or external reproducibility claim is made by this archive.
+- Dataset files, patient identifiers, images, masks, mappings, model checkpoints, and patient-specific outputs are excluded.
+- No BrainMetShare data or permission-dependent material is licensed or redistributed here.
 
 ## Reproducibility
 
-All included code is structurally valid and can be inspected without requiring
-restricted datasets. Synthetic data or generic example inputs are used where
-execution requires data. Components that depend on the excluded
-`skiplab/data.py` module (feature extraction, connected-components metrics) are
-documented as unavailable without restricted data.
+Reproducibility is project-specific. Some directories are documentation-only or incomplete, and some code may depend on data interfaces or modules that are not part of this public snapshot. Do not assume that a command mentioned in an older note is currently executable. Check the current tree, dependencies, and project README before attempting a run.
 
-**Dependencies unavailable without restricted data:**
-- `skiplab/features.py` — depends on `LesionSliceDataset` from `skiplab/data.py` (HOLD)
-- `skiplab/metrics.py` — depends on `connected_components` from `skiplab/data.py` (HOLD)
-
-## Dataset Boundary
-
-BrainMetShare files, patient-level materials, restricted outputs, and
-permission-dependent artifacts are NOT distributed in this archive.
-
-The following are excluded: all medical images and masks, patient identifiers
-(Mets_001–Mets_105), model checkpoints (.pt/.pth/.ckpt), aggregated BrainMetShare
-metrics currently under review, and any material whose redistribution status
-requires explicit author permission.
-
-## Scope and Limitations
-
-This archive preserves independently authored research directions as a coherent
-portfolio. Some projects are synthetic or exploratory; some are mathematical
-frameworks; some are implemented experiment pipelines. Readers should distinguish
-between demonstrated behavior, verified results, and hypotheses or exploratory
-findings yet to be established experimentally.
-
-Some previously included components (e.g., `skiplab/features.py`, `skiplab/metrics.py`)
-are omitted because their data interface is tightly coupled to the restricted
-BrainMetShare dataset format. This does not reflect on the scientific validity
-of the algorithms, which are mathematically generic.
+No benchmark result should be treated as independently verified solely because it appears in historical notes. Dataset-specific results are not included as a public performance claim.
 
 ## Citation
 
-```bibtex
-@software{youssef_magdy_research_archive,
-  author = {Youssef Magdy},
-  title = {Research Archive},
-  url = {https://github.com/YMA0G0/research-archive},
-  year = {2026},
-  note = {Curated independent research archive; see README.md for each subproject}
-}
-```
+See [CITATION.cff](CITATION.cff) for repository citation metadata. No DOI is asserted here.
 
-Link to `CITATION.cff` for additional metadata.
+## Licensing and reuse
 
-## License
+The repository is publicly viewable, but **no explicit open-source license is granted at this time**. Public availability is not a grant of permission to copy, modify, redistribute, or commercially use the contents. Third-party components remain subject to their own applicable terms and notices. Preserve existing attribution and copyright notices.
 
-This repository is publicly accessible. No explicit open-source license is currently
-granted. Public availability must not be interpreted as public-domain status or
-automatic permission to reuse the material. Third-party components retain their
-applicable licenses. Existing copyright notices and attribution must be preserved.
-
-Do not label this repository as MIT, Apache, GPL, or another open-source license.
-
-See `LICENSE_STATUS.md` for the full statement.
+Do not infer an MIT, Apache-2.0, GPL, or public-domain license from the repository being public.
