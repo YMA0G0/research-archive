@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: "Research Archive"
+message: "Curated independent research archive by Youssef Magdy"
+authors:
+  - name: "Youssef Magdy"
+    orcid: "0000-0000-0000-0000"
+    github: "YMA0G0"
+affiliation: null
+keywords:
+  - computational imaging
+  - mathematical methods
+  - medical image analysis
+  - lesion analysis
+  - synthetic experiments
+  - PDO framework
+version: 0.1.0
+preferred citation: Magdy, Y. (2026). Research Archive. Zenodo. https://github.com/YMA0G0/research-archive

@@ -1,0 +1,81 @@
+# Quick CPU/GPU smoke configuration: tiny data, 2 epochs, < 2 min on CPU.
+run_name: quick
+output_dir: outputs
+device: auto
+
+data:
+  image_size: 64
+  train_size: 128
+  val_size: 48
+  test_size: 64
+  ood_size: 64
+  split_seed_bases: {train: 100003, val: 200003, test: 300003, ood: 400003}
+  beta_min: 1.5
+  beta_max: 3.0
+  noise_sigma: 0.10
+  noise_type: gaussian
+  n_blobs: 2
+  blob_sigma_range: [12.0, 28.0]
+  bias_strength: 0.25
+  bias_sigma: 20.0
+  lesion_prob: 0.85
+  max_lesions: 2
+  lesion_radius_range: [2.0, 10.0]
+  lesion_edge_width_range: [0.5, 1.5]
+  cnr_range: [0.8, 3.0]
+  distractor_prob: 0.5
+  distractor_types: [a, b, c]
+  ood_beta_range: [3.2, 4.0]
+  ood_noise_sigma: 0.20
+  ood_radius_range: [10.0, 14.0]
+  ood_distractor_prob: 0.5
+  cache_dir: .cache/pdo_lesion
+
+ops:
+  kappa: 1.0
+  sigma: 0.30
+  m: 0
+  gamma: 0.5
+  eps: 0.0001
+  rho_mode: adaptive
+  rho_fixed: 3.0
+  rho_c: 3.0
+  pad_mode: reflect
+  pad_frac: 0.5
+  wavelet_b: 2.0
+  wavelet_s0: 0.25
+  wavelet_J: 4
+  agg: lp
+  agg_p: 2.0
+  readout: affine
+
+model:
+  name: M0
+  capacity: small
+  width: 16
+  depth: 3
+  m4_width_search: [8, 10, 12, 14, 16, 18, 20]
+
+train:
+  epochs: 2
+  batch_size: 32
+  lr: 0.001
+  weight_decay: 0.0001
+  pos_weight: 5.0
+  bce_weight: 1.0
+  dice_weight: 1.0
+  lambda_x: 0.0001
+  lambda_k: 0.0001
+  grad_clip: 1.0
+  amp: false
+  patience: 2
+  num_workers: 0
+  min_lr_frac: 0.01
+
+eval:
+  froc_fp_rates: [0.1, 0.5, 1.0]
+  radius_bins: [0.0, 4.0, 8.0, 12.0, 20.0, 25.0]
+  cnr_bins: [0.0, 1.0, 2.0, 3.0, 4.0]
+  threshold_grid: 32
+  bootstrap_samples: 200
+  bootstrap_seed: 7

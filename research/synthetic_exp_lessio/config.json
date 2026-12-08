@@ -1,0 +1,88 @@
+{
+  "data_dir": "<DATASET_ROOT>",
+  "out_dir": "/home/USER/synthetic_exp_lessio/runs/learned_symbol_v1",
+  "prev_features_dir": "/home/USER/synthetic_exp_lessio/runs/local_2d_frequency_energy_v1/features",
+  "size": 96,
+  "n_dev_patients": 40,
+  "n_test_patients": 65,
+  "test_seed": 12345,
+  "train_pool_seed": 20240101,
+  "max_slices_per_patient": 40,
+  "neg_centres_per_slice": 150,
+  "patch_px": 17,
+  "blur_sigma": 1.0,
+  "norm": "brain_z",
+  "n_dir_sectors": 6,
+  "band_edges_cycles_per_mm": [
+    0.0,
+    0.08,
+    0.2,
+    0.532
+  ],
+  "match_caliper_sd": 0.25,
+  "n_dir_bins": 20,
+  "distractor_pct": 95.0,
+  "n_hist_bins": 16,
+  "n_orient_bins": 12,
+  "dog_scales": [
+    0.5,
+    1.0,
+    2.0,
+    4.0
+  ],
+  "lbp_bins": 10,
+  "phase_scales": [
+    1.0,
+    2.0
+  ],
+  "n_bootstrap": 1000,
+  "n_splits": 5,
+  "logreg_C_grid": [
+    0.01,
+    0.1,
+    1.0,
+    10.0
+  ],
+  "seed": 0,
+  "std_eps": 1e-06,
+  "outside_frac_thresh": 0.5,
+  "learned_symbol": {
+    "n_orient": 4,
+    "lambdas_px": [
+      2.0,
+      4.0,
+      8.0
+    ],
+    "sigma_s_px": 6.0,
+    "agg_window_px": 3.0,
+    "C_bound": 4.0,
+    "sym_channels": 16,
+    "sym_dilations": [
+      1,
+      2,
+      4
+    ],
+    "lambda1": 0.001,
+    "lambda2": 0.001,
+    "lr": 0.001,
+    "epochs": 20,
+    "seed": 0,
+    "arms": [
+      "R0",
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9"
+    ]
+  },
+  "part0_thresholds": {
+    "symbol_corr_min": 0.8,
+    "regime_inferability_min": 0.7,
+    "permutation_sanity_tolerance": 0.02
+  }
+}

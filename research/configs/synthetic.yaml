@@ -1,0 +1,84 @@
+# Full synthetic benchmark configuration.
+# Usage: python -m pdo_lesion.run --config configs/synthetic.yaml --seeds 0 1 2
+run_name: synthetic_main
+output_dir: outputs
+device: auto
+
+data:
+  image_size: 128
+  train_size: 4000
+  val_size: 500
+  test_size: 1000
+  ood_size: 1000
+  # generator seeds are derived per split as split_seed_base + index (disjoint)
+  split_seed_bases: {train: 100003, val: 200003, test: 300003, ood: 400003}
+  beta_min: 1.5
+  beta_max: 3.0
+  noise_sigma: 0.10
+  noise_type: rician           # rician | gaussian
+  n_blobs: 3
+  blob_sigma_range: [18.0, 45.0]
+  bias_strength: 0.25
+  bias_sigma: 35.0
+  lesion_prob: 0.85            # fraction of images with >= 1 lesion
+  max_lesions: 3
+  lesion_radius_range: [2.0, 14.0]
+  lesion_edge_width_range: [0.5, 1.5]
+  cnr_range: [0.5, 3.0]
+  distractor_prob: 0.60        # fraction of images that also contain distractors
+  distractor_types: [a, b, c]
+  ood_beta_range: [3.2, 4.0]
+  ood_noise_sigma: 0.20
+  ood_radius_range: [16.0, 20.0]
+  ood_distractor_prob: 0.60
+  cache_dir: .cache/pdo_lesion
+
+ops:
+  kappa: 1.0
+  sigma: 0.30
+  m: 0
+  gamma: 0.5
+  eps: 0.0001
+  rho_mode: adaptive          # adaptive | fixed
+  rho_fixed: 3.0
+  rho_c: 3.0
+  pad_mode: reflect
+  pad_frac: 0.5               # reflect padding of half the image size
+  wavelet_b: 2.0
+  wavelet_s0: 0.25
+  wavelet_J: 4
+  agg: lp                      # lp | max | linear_sum
+  agg_p: 2.0
+  readout: affine              # affine | conv1x1
+
+model:
+  name: M0
+  capacity: small              # small | medium | large
+  width: 24
+  depth: 3
+  # parameter-matched M4 search
+  m4_width_search: [8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 48, 64]
+
+train:
+  epochs: 30
+  batch_size: 64
+  lr: 0.001
+  weight_decay: 0.0001
+  pos_weight: 5.0
+  bce_weight: 1.0
+  dice_weight: 1.0
+  lambda_x: 0.0001
+  lambda_k: 0.0001
+  grad_clip: 1.0
+  amp: true
+  patience: 8
+  num_workers: 4
+  min_lr_frac: 0.01
+
+eval:
+  froc_fp_rates: [0.1, 0.5, 1.0]
+  radius_bins: [0.0, 4.0, 8.0, 12.0, 20.0, 25.0]
+  cnr_bins: [0.0, 1.0, 2.0, 3.0, 4.0]
+  threshold_grid: 64
+  bootstrap_samples: 1000
+  bootstrap_seed: 7
