@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- docs(research-closure): add evidence-calibrated closure reports for every research line in `synthetic_exp_clean`, with `reports/closure/INDEX.md`, per-line `reports/closure/<line-slug>.md`, `RESEARCH_STATUS.md` rows, `MANIFEST.csv` additions, and one changelog entry. Conservative statuses (`DISCOVERY | NEGATIVE | INCONCLUSIVE | NO-GO`); repo vocabulary `Implemented` / `Executed` / `Validated`; restricted-data lines report method + status + results withheld; no restricted metrics, images, masks, patient identifiers, checkpoints, run outputs, or dataset-derived plots are copied. No new experiments were run.
+
 ## v0.2.0 — 2026-12-08 (curated research archive update)
 
 ### Added
